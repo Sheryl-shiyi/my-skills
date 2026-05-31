@@ -1,0 +1,102 @@
+---
+name: rhai-lookup
+description: "Look up and answer individual questions about the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI), RHAII (Red Hat AI Inference), and RHEL AI (Red Hat Enterprise Linux AI). Uses local documentation repos and web research to provide well-sourced answers with local file references. Use this skill when the user asks a single product question, wants to look up a specific feature or capability, or needs a quick fact-check about Red Hat AI products. Trigger on: 'look up', 'how does RHOAI do X', 'what is RHAII', 'does RHEL AI support X', 'RHOAI查询', 'RHEL AI功能', '查一下'."
+---
+
+# Red Hat AI Lookup
+
+A lightweight skill for answering individual questions about Red Hat AI products. Optimized for quick, single-question lookups with full source references including local file paths for the user's own use.
+
+## Step 1: Identify Product and Discover Data Sources
+
+### 1.1 Target Product
+
+Ask the user which Red Hat AI product(s) the question is about.
+
+Options (multi-select):
+- **RHOAI (Red Hat OpenShift AI)**: Full AI/ML platform on OpenShift: workbenches, model serving, pipelines, distributed workloads, model registry, model catalog, AI safety, monitoring.
+- **RHEL AI (Red Hat Enterprise Linux AI)**: InstructLab-based model customization (synthetic data generation, training, fine-tuning) on bare-metal RHEL.
+- **RHAII (Red Hat AI Inference)**: Standalone vLLM-based inference server: model deployment, speculative decoding, tool calling, LLM compression, certified containers.
+
+If the user's question clearly implies a specific product (e.g., "How do I create a workbench in RHOAI?"), skip the selection and confirm the product inline.
+
+### 1.2 Data Source Discovery
+
+Based on the target product, discover local documentation repos using a three-tier process.
+
+**Product-to-repo mapping:**
+
+| Target Product | Repo Directory Name | Version Attribute File |
+|---|---|---|
+| RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) |
+| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) |
+| RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) |
+
+When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
+- `predictiveAI-lab-instructions` (hands-on lab for predictive AI / MLOps workflows)
+- `genAI-lab-instructions` (hands-on lab for generative AI workflows)
+
+#### Tier 1: Local auto-discovery
+
+For each repo directory name needed, run a global search on the local filesystem using `find` (scoped to the user's home directory). Search by the exact directory name.
+
+If a repo is found:
+1. Print the absolute path and ask the user to confirm it is the correct repo.
+2. Read the version attribute file and print the current version.
+3. Remind the user: "This repo is on version X.Y. You may want to run `git pull` to get the latest updates."
+
+If multiple matches are found, list all paths and let the user choose.
+
+#### Tier 2: User-provided path
+
+If a repo is NOT found locally, ask the user:
+- **Provide a path**: "I couldn't find `rhel-ai` on your machine. Do you have it cloned somewhere?"
+- **Skip**: "Skip this repo and rely on web search instead."
+
+#### Tier 3: Web-only fallback
+
+For any product whose local repo is unavailable, fall back to web search (redhat.com, developers.redhat.com, access.redhat.com, docs.redhat.com). Inform the user that local repos provide more precise coverage.
+
+### 1.3 Session Caching
+
+After the first question, cache the discovered repo paths for the rest of the session. For subsequent questions, skip re-discovery and reuse the cached paths. If the user asks about a new product not covered in the initial discovery, run discovery only for that product's repos and add them to the cache.
+
+## Step 2: Research
+
+Spawn **parallel agents by data source**: one agent per relevant local repo, one for lab repos if applicable, and one for web search. Each agent independently searches its data source for information relevant to the user's question.
+
+Each agent should return focused, fact-based findings with specific file paths (for local repos) or URLs (for web results). No preamble or filler.
+
+## Step 3: Answer
+
+Synthesize the findings from all research agents into a single, direct answer.
+
+### Answer Format
+
+1. **Direct answer**: Lead with the answer to the user's question. No preamble.
+2. **Details**: Expand with relevant technical details, configuration steps, or feature descriptions as needed.
+3. **Learn more**: Include both public URLs and local file references so the user can verify and explore further.
+
+Example "Learn more:" section:
+```
+Learn more:
+- Local: /path/to/openshift-ai-documentation/modules/some-module.adoc
+- Local: /path/to/predictiveAI-lab-instructions/docs/relevant-section.md
+- https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/...
+```
+
+### Writing Rules
+
+- **Product attribution**: Be clear about which product provides a capability. Use full names on first mention (Red Hat OpenShift AI, Red Hat AI Inference, Red Hat Enterprise Linux AI) and abbreviations thereafter (RHOAI, RHAII, RHEL AI).
+- **Confident but precise language**: Say "supports" when documentation confirms it. Do not overstate or understate.
+- **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead.
+- **Feature maturity**: Note maturity level (GA, Technology Preview, Developer Preview) where relevant.
+- **Cross-product coherence**: When multiple products are relevant, explain how they complement each other rather than listing them as disconnected options.
+
+## Step 4: URL Validation
+
+After composing the answer, validate every public URL:
+
+1. Test each URL using `curl -Ls -o /dev/null -w "%{http_code}" --max-time 5`
+2. Report any broken or redirected URLs
+3. Suggest replacements for broken URLs or remove them
