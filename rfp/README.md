@@ -1,0 +1,139 @@
+# RFP Response Skill
+
+A Claude Code skill for answering RFP (Request for Proposal) questions about the Red Hat AI product portfolio.
+
+## Supported Products
+
+This skill covers three Red Hat AI products:
+
+| Product | Full Name | Description |
+|---|---|---|
+| **RHOAI** | Red Hat OpenShift AI | Full AI/ML platform on OpenShift: workbenches, model serving, pipelines, distributed workloads, model registry, model catalog, AI safety, monitoring |
+| **RHEL AI** | Red Hat Enterprise Linux AI | InstructLab-based model customization (synthetic data generation, training, fine-tuning) on bare-metal RHEL |
+| **RHAII** | Red Hat AI Inference | Standalone vLLM-based inference server: model deployment, speculative decoding, tool calling, LLM compression, certified containers |
+
+## Prerequisites
+
+For the best results, clone the official Red Hat documentation repos to your local machine before using this skill. The skill will auto-discover them by directory name.
+
+### Required Local Repos
+
+| Repo Directory Name | Product | Content |
+|---|---|---|
+| `openshift-ai-documentation` | RHOAI | Product documentation for Red Hat OpenShift AI |
+| `rhel-ai` | RHEL AI | Product documentation for Red Hat Enterprise Linux AI |
+| `vllm-documentation` | RHAII | Product documentation for Red Hat AI Inference |
+| `predictiveAI-lab-instructions` | RHOAI | Hands-on lab for predictive AI / MLOps workflows |
+| `genAI-lab-instructions` | RHOAI | Hands-on lab for generative AI workflows |
+
+### Product-to-Repo Mapping
+
+- **RHOAI** questions use: `openshift-ai-documentation`, `predictiveAI-lab-instructions`, `genAI-lab-instructions`
+- **RHEL AI** questions use: `rhel-ai`
+- **RHAII** questions use: `vllm-documentation`
+
+### Without Local Repos
+
+This skill still works without any local repos. If the documentation repos are not found on your machine, the skill falls back to web search (redhat.com, access.redhat.com, docs.redhat.com) as the data source. However, local repos provide more precise and comprehensive coverage than web search alone.
+
+## Workflow Overview
+
+The skill runs through 6 phases, with user checkpoints between each phase:
+
+```
+Phase 1: Scope Confirmation
+  User provides RFP file
+       │
+       ▼
+  Select target product(s): RHOAI / RHEL AI / RHAII
+       │
+       ▼
+  Confirm tech scope: Predictive AI / GenAI / Both
+       │
+       ▼
+  Auto-discover local doc repos (or fall back to web search)
+       │
+       ▼
+  Confirm audience, section types, output config
+       │
+       ▼
+Phase 2: Analysis & Grouping
+  Group questions by theme → user confirms grouping
+       │
+       ▼
+Phase 3: Research & Drafting
+  Group 1 (calibration) → user reviews style/depth
+       │
+       ▼
+  Remaining groups (batch) → incremental file saves
+       │
+       ▼
+Phase 4: Review & Correction
+  Reviewer agent checks accuracy, consistency, scope
+       │
+       ▼
+Phase 5: URL Validation
+  Test all public URLs → fix broken links
+       │
+       ▼
+Phase 6: Final Output
+  Generate internal version + customer-facing version
+```
+
+## Multi-Agent Architecture
+
+During Phase 3 (Research & Drafting), the skill uses parallel agents to search multiple data sources simultaneously. Each question group triggers a fan-out of independent research agents, whose findings are then synthesized by the main agent.
+
+```
+              ┌───────────────────────────────┐
+              │          Main Agent           │
+              │  (orchestrator & synthesizer) │
+              └───────────────┬───────────────┘
+                              │
+              ┌───────────────┴───────────────┐
+              │   Fan-out per question group  │
+              └───────────────┬───────────────┘
+                              │
+     ┌─────────┬─────────┬────┴────┬─────────┬─────────┐
+     │         │         │         │         │         │
+     ▼         ▼         ▼         ▼         ▼         ▼
+ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐
+ │ RHOAI │ │RHEL AI│ │ RHAII │ │Pred AI│ │ GenAI │ │  Web  │
+ │ Docs  │ │ Docs  │ │ Docs  │ │  Lab  │ │  Lab  │ │Search │
+ │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │
+ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘
+     │         │         │         │         │         │
+     └─────────┴─────────┴────┬────┴─────────┴─────────┘
+                              │
+                              ▼
+                  ┌───────────────────────┐
+                  │  Synthesize findings  │
+                  │  into draft answers   │
+                  └───────────┬───────────┘
+                              │
+                              ▼
+                  ┌───────────────────────┐
+                  │  User reviews &       │
+                  │  confirms answers     │
+                  └───────────┬───────────┘
+                              │
+                              ▼
+                  ┌───────────────────────┐
+                  │  Save to file         │
+                  │  (incremental)        │
+                  └───────────────────────┘
+
+
+Phase 4 adds one more agent:
+
+                  ┌───────────────────────┐
+                  │    Reviewer Agent     │
+                  │  Checks: accuracy,    │
+                  │  consistency, scope,  │
+                  │  terminology          │
+                  └───────────────────────┘
+```
+
+**Notes:**
+- Only agents for the user's selected target products are spawned. For example, if only RHEL AI is selected, no RHOAI, RHAII, or Lab research agents are created.
+- The two Lab agents (Predictive AI Lab, GenAI Lab) are RHOAI-specific. They are only spawned when RHOAI is a target product.
