@@ -123,6 +123,33 @@ Read and execute `scripts/post-deploy.sh` step by step:
 3. **Deploy MinIO** — read and apply `resources/minio.yaml`, then create buckets
 4. **Create Model Registry** — read and apply `resources/model-registry.yaml`
 
+### 4.5 Enable MCP Catalog (Developer Preview)
+
+The MCP Catalog allows users to discover, deploy, and manage MCP servers from the RHOAI Dashboard under AI Hub. It requires two things:
+
+**a) Install the mcp-lifecycle-operator:**
+
+```bash
+oc apply -f https://github.com/kubernetes-sigs/mcp-lifecycle-operator/releases/latest/download/install.yaml
+```
+
+Wait for the operator to be ready:
+
+```bash
+oc rollout status deployment/mcp-lifecycle-operator-controller-manager -n mcp-lifecycle-operator-system --timeout=120s
+```
+
+**b) Enable the `mcpCatalog` feature flag in the Dashboard:**
+
+```bash
+oc patch odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
+  --type merge -p '{"spec":{"dashboardConfig":{"mcpCatalog":true}}}'
+```
+
+**Verification:** In the RHOAI Dashboard, navigate to **AI Hub** — the MCP Catalog section should now be visible with pre-loaded MCP servers from Red Hat and technology partners.
+
+> **Note:** MCP Catalog is a Developer Preview feature in RHOAI 3.4. The `mcp-lifecycle-operator` provides the `MCPServer` CRD — without it, the Deploy button in the catalog UI is disabled. The feature also depends on Model Registry being enabled (`modelregistry: Managed` in DSC).
+
 ---
 
 ## Phase 5: Final Verification
