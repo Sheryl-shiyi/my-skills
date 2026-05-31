@@ -6,8 +6,9 @@ Personal collection of AI skills for workflow automation.
 
 | Skill | Description |
 |-------|-------------|
-| [rfp](rfp/) | Structured workflow for answering RFP questions using documentation repos and web research. Covers scope confirmation, parallel research, drafting, review, URL validation, and customer-facing output generation. |
-| [install-rhoai-34](install-rhoai-34/) | Install Red Hat OpenShift AI (RHOAI) 3.4 on a fresh OpenShift 4.20+ cluster using the ai-accelerator GitOps repo. Use this skill when the user asks to install, deploy, or set up RHOAI 3.4 on an OpenShift cluster. Trigger on: 'install RHOAI', 'deploy RHOAI 3.4', 'set up OpenShift AI', '安装RHOAI', '部署RHOAI 3.4', '搭建AI平台'.|
+| [rfp](rfp/) | Structured 6-phase workflow for answering batch RFP questions about the Red Hat AI portfolio (RHOAI, RHEL AI, RHAII). Parallel multi-agent research, review, URL validation, and dual output (internal + customer-facing). |
+| [rhai-lookup](rhai-lookup/) | Lightweight single-question lookup for Red Hat AI products (RHOAI, RHEL AI, RHAII). Parallel research across local doc repos and web, with local file references and URL validation. |
+| [install-rhoai-34](install-rhoai-34/) | Step-by-step guide to install Red Hat OpenShift AI (RHOAI) 3.4 on a fresh OpenShift 4.20+ cluster using the ai-accelerator GitOps repo. |
 
 ## Usage
 
