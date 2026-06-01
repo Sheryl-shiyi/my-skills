@@ -80,9 +80,12 @@ Synthesize the findings from all research agents into a single, direct answer.
 Example "Learn more:" section:
 ```
 Learn more:
+- Local: /path/to/openshift-ai-documentation/assemblies/some-assembly.adoc
 - Local: /path/to/openshift-ai-documentation/modules/some-module.adoc
-- Local: /path/to/predictiveAI-lab-instructions/docs/relevant-section.md
-- https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/...
+- Lab: /path/to/predictiveAI-lab-instructions/docs/relevant-section.md
+- [Deploying models on OpenShift AI](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html/deploying_models/some-specific-section)
+- [What's new in RHOAI 3.3](https://www.redhat.com/en/blog/whats-new-red-hat-openshift-ai-33-...)
+- [Supported configurations](https://access.redhat.com/articles/rhoai-supported-configs)
 ```
 
 ### Writing Rules
@@ -92,6 +95,12 @@ Learn more:
 - **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead.
 - **Feature maturity**: Note maturity level (GA, Technology Preview, Developer Preview) where relevant.
 - **Cross-product coherence**: When multiple products are relevant, explain how they complement each other rather than listing them as disconnected options.
+- **Learn more completeness**: Every answer must include a comprehensive "Learn more:" section with all relevant references found during research. Include:
+  - Local doc file paths (assembly `.adoc` and module `.adoc` files from the product docs repo)
+  - Local lab file paths from lab-instructions repos, prefixed with `Lab:`
+  - Official documentation deep links (link to the specific section or page, not the top-level index)
+  - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
+  - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Step 2; do not discard useful references during synthesis.
 
 ## Step 4: URL Validation
 

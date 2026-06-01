@@ -145,7 +145,7 @@ These rules reflect lessons learned from real RFP feedback:
   - Local lab file paths from lab-instructions repos, prefixed with `Lab:`
   - Official documentation deep links (link to the specific section or page, not the top-level index)
   - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
-  - Aim for 3-6 references per answer. The research agents have already found these sources during Phase 3; do not discard them during synthesis.
+  - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Phase 3; do not discard useful references during synthesis.
 - **Feature maturity**: When mentioning features, note maturity level (GA, Technology Preview, Developer Preview) where relevant. This sets honest expectations.
 - **Cross-product coherence**: When multiple products are relevant to a question, explain how they complement each other in the Red Hat AI portfolio rather than listing them as disconnected options. For example: "RHEL AI enables model customization via InstructLab, RHOAI provides the platform for deploying and managing those models on OpenShift, and RHAII offers standalone high-performance inference serving."
 
