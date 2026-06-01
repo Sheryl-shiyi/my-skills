@@ -137,3 +137,7 @@ Phase 4 adds one more agent:
 **Notes:**
 - Only agents for the user's selected target products are spawned. For example, if only RHEL AI is selected, no RHOAI, RHAII, or Lab research agents are created.
 - The two Lab agents (Predictive AI Lab, GenAI Lab) are RHOAI-specific. They are only spawned when RHOAI is a target product.
+
+## Learn More
+
+For a deeper look at how this skill applies the Agentic Search pattern, see slides 12-14 of [From RAG to Agentic Search](https://sheryl-shiyi.github.io/Sheryl-Slides/from-rag-to-agentic-search/), which walks through the architecture and workflow using this RFP skill as a case study.
