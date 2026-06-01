@@ -140,6 +140,12 @@ These rules reflect lessons learned from real RFP feedback:
 - **No internal resource mentions**: Information from internal labs, private repos, or non-public tutorials can inform your answers, but never mention them in the text. Phrase the information naturally as product capability.
 - **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead. Em-dashes are a distinctive pattern of AI-generated text.
 - **Use "Learn more:" not "References:"** for the link section heading. "References" sounds academic; "Learn more" is more natural in an RFP context.
+- **Learn more completeness**: Every answer must include a comprehensive "Learn more:" section with all relevant references found during research. Include:
+  - Local doc file paths (e.g., assembly `.adoc` files from the product docs repo)
+  - Local lab file paths from lab-instructions repos, prefixed with `Lab:`
+  - Official documentation deep links (link to the specific section or page, not the top-level index)
+  - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
+  - Aim for 3-6 references per answer. The research agents have already found these sources during Phase 3; do not discard them during synthesis.
 - **Feature maturity**: When mentioning features, note maturity level (GA, Technology Preview, Developer Preview) where relevant. This sets honest expectations.
 - **Cross-product coherence**: When multiple products are relevant to a question, explain how they complement each other in the Red Hat AI portfolio rather than listing them as disconnected options. For example: "RHEL AI enables model customization via InstructLab, RHOAI provides the platform for deploying and managing those models on OpenShift, and RHAII offers standalone high-performance inference serving."
 
