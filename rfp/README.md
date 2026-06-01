@@ -141,3 +141,57 @@ Phase 4 adds one more agent:
 ## Learn More
 
 For a deeper look at how this skill applies the Agentic Search pattern, see slides 12-14 of [From RAG to Agentic Search](https://sheryl-shiyi.github.io/Sheryl-Slides/from-rag-to-agentic-search/), which walks through the architecture and workflow using this RFP skill as a case study.
+
+## Demo
+
+A walkthrough of answering a 19-question MLOps RFP targeting RHOAI (Predictive AI scope).
+
+### Phase 1: Scope Confirmation
+
+The skill reads the RFP file, summarizes the questions, and walks through scope parameters (product, tech scope, audience, language, output format) via interactive prompts.
+
+![Reading the RFP file and selecting target product](example/phase1-01.png)
+
+![Selecting technology scope](example/phase1-02.png)
+
+The skill auto-discovers local documentation repos, shows their paths and versions, and offers to `git pull` before starting research.
+
+![Auto-discovering local data source repos](example/phase1-03-data-source-discovery.png)
+
+### Phase 2: Analysis & Grouping
+
+Questions are grouped by theme to avoid redundant research. The user confirms the grouping before proceeding.
+
+![19 questions grouped into 7 themes](example/phase2.png)
+
+### Phase 3: Research & Drafting
+
+Parallel research agents fan out across RHOAI docs, Predictive AI lab, and web sources. Group 1 is drafted first as a calibration round — the user reviews the style and depth before the remaining groups are processed.
+
+![Parallel research agents running across data sources](example/phase3-01.png)
+
+![Calibration checkpoint before proceeding with remaining groups](example/phase3-02-checking-before-proceeding.png)
+
+### Phase 4: Review & Correction
+
+A reviewer agent checks all 19 answers for technical accuracy, scope leakage, consistency, and completeness. Corrections are applied automatically.
+
+![Selecting reviewer persona](example/phase4-01.png)
+
+![Reviewer findings: 2 critical, 5 major, 8 minor issues](example/phase4-02.png)
+
+### Phase 5: URL Validation
+
+All URLs in the document are extracted and tested. Broken links are detected and fixed.
+
+![Extracting and testing URLs](example/phase5-01.png)
+
+![Detecting broken links (404s) and finding correct URLs](example/phase5-02.png)
+
+![All 8 URLs validated, 2 broken links fixed](example/phase5-03.png)
+
+### Phase 6: Final Output
+
+The skill generates two output files: an internal version (with local file references) and a customer-facing version (clean, no internal paths).
+
+![Workflow complete — summary of what was done](example/phase6.png)
