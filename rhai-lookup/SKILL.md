@@ -102,10 +102,78 @@ Learn more:
   - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
   - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Step 2; do not discard useful references during synthesis.
 
-## Step 4: URL Validation
+## Step 4: Construct Public URLs from Local Adoc Paths
 
-After composing the answer, validate every public URL:
+When you reference a local adoc file in "Learn more:", also construct and include the corresponding public URL. **Never guess URLs — always derive them from the repo structure using these rules.**
+
+### 4.1 RHOAI (openshift-ai-documentation)
+
+**Base URL**: `https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/{vernum}/html/{book_slug}/{section_path}`
+
+**Find the version**: Read `:vernum:` from `_artifacts/document-attributes-global.adoc`.
+
+**Find the book**: An adoc file in `assemblies/` or `modules/` is included by a `master.adoc` in a `self-managed-*` directory. To find which book:
+```bash
+grep -rl "your-file.adoc" self-managed-*/master.adoc
+```
+If the file is included by another assembly (not directly by master.adoc), search assemblies too:
+```bash
+grep -rl "your-file.adoc" assemblies/*.adoc
+```
+Then find which `self-managed-*/master.adoc` includes that parent assembly.
+
+**Derive the book slug**: Read the book title from `master.adoc` (the `= Title` line). Then:
+1. Resolve product name variables: `{productname-short}` → `OpenShift AI`, `{productname-long}` → `Red Hat OpenShift AI`
+2. Lowercase the entire title
+3. Replace spaces with underscores
+4. Replace hyphens in the original title with hyphens (keep as-is)
+5. Remove parentheses and their content from the slug
+
+Examples:
+| Book title in master.adoc | Published slug |
+|---|---|
+| `Working with the MCP catalog` | `working_with_the_mcp_catalog` |
+| `Enabling AI safety with Guardrails` | `enabling_ai_safety_with_guardrails` |
+| `Installing and uninstalling {productname-short} Self-Managed` | `installing_and_uninstalling_openshift_ai_self-managed` |
+| `Release notes` | `release_notes` |
+| `Deploy models using {llmd}` | `deploy_models_using_distributed_inference_with_llm-d` |
+
+**Derive the section path for assemblies:**
+
+1. Open the assembly adoc file and find its `:context:` setting and `[id="..."]` attribute.
+2. The assembly sets its own `:context:` near the top (e.g., `:context: mcp-gateway-operator`). Substitute `{context}` in the `[id]` with this value.
+3. If the assembly is included at `leveloffset=+1` in `master.adoc`, it becomes a **separate page** — the resolved id is the page path.
+4. If the assembly is included at `leveloffset=+2` (nested inside another assembly), it becomes an **anchor** within the parent chapter's page. URL format: `book_slug/parent_chapter_id#this_assembly_id`.
+
+Example for a top-level chapter:
+- File: `assemblies/assembly-mcp-gateway-operator-prerequisites.adoc`
+- Sets `:context: mcp-gateway-operator`, has `[id="assembly-mcp-gateway-operator-prerequisites_{context}"]`
+- Resolved id: `assembly-mcp-gateway-operator-prerequisites_mcp-gateway-operator`
+- URL: `.../working_with_the_mcp_catalog/assembly-mcp-gateway-operator-prerequisites_mcp-gateway-operator`
+
+Example for a nested section (anchor):
+- File: `assemblies/nemo-guardrails-mcp-gateway-integration.adoc`
+- Sets `:context: nemo-guardrails`, has `[id="nemo-guardrails-mcp-gateway-integration_{context}"]`
+- Included at `leveloffset=+2` inside `enabling-ai-safety-with-nemo-guardrails.adoc`
+- Parent sets `:context: nemo-guardrails`, has `[id="enabling-ai-safety-with-nemo-guardrails_{context}"]`
+- URL: `.../enabling_ai_safety_with_guardrails/enabling-ai-safety-with-nemo-guardrails_nemo-guardrails#nemo-guardrails-mcp-gateway-integration_nemo-guardrails`
+
+**Derive the section path for modules:**
+Modules are always anchors. Find the parent assembly that includes the module, then construct the URL as `book_slug/parent_chapter_id#module_id`.
+
+### 4.2 RHEL AI (rhel-ai) and RHAII (vllm-documentation)
+
+Apply the same pattern. Key differences:
+- **RHEL AI base**: `https://docs.redhat.com/en/documentation/red_hat_enterprise_linux_ai/{version}/html/{book_slug}/{section_path}`
+- **RHAII base**: `https://docs.redhat.com/en/documentation/red_hat_ai_inference/{version}/html/{book_slug}/{section_path}`
+- Read versions from `_attributes/attributes.adoc` (`:product-version:` or product-specific version attributes).
+- Find the book by searching `master.adoc` files in the repo root directories (the directory naming convention may differ from RHOAI).
+
+## Step 5: URL Validation
+
+After constructing URLs, validate every public URL:
 
 1. Test each URL using `curl -Ls -o /dev/null -w "%{http_code}" --max-time 5`
 2. Report any broken or redirected URLs
-3. Suggest replacements for broken URLs or remove them
+3. For broken URLs, try to fix: check if the book slug or section id is wrong, try the current `:vernum:` value, or search docs.redhat.com for the correct page
+4. Remove URLs that cannot be fixed
