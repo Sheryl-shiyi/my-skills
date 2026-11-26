@@ -25,10 +25,11 @@ For the best results, clone the official Red Hat documentation repos to your loc
 | `vllm-documentation` | RHAII | Product documentation for Red Hat AI Inference |
 | `predictiveAI-lab-instructions` | RHOAI | Hands-on lab for predictive AI / MLOps workflows |
 | `genAI-lab-instructions` | RHOAI | Hands-on lab for generative AI workflows |
+| `fed-aura-capital-rhai-workshop` | RHOAI | Hands-on workshop for generative AI workflows (inference / MaaS, RAG, agents / MCP / evals, guardrails) |
 
 ### Product-to-Repo Mapping
 
-- **RHOAI** questions use: `openshift-ai-documentation`, `predictiveAI-lab-instructions`, `genAI-lab-instructions`
+- **RHOAI** questions use: `openshift-ai-documentation`, `predictiveAI-lab-instructions`, `genAI-lab-instructions`, `fed-aura-capital-rhai-workshop`
 - **RHEL AI** questions use: `rhel-ai`
 - **RHAII** questions use: `vllm-documentation`
 
@@ -99,7 +100,7 @@ During Phase 3 (Research & Drafting), the skill uses parallel agents to search m
      ▼         ▼         ▼         ▼         ▼         ▼
  ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐
  │ RHOAI │ │RHEL AI│ │ RHAII │ │Pred AI│ │ GenAI │ │  Web  │
- │ Docs  │ │ Docs  │ │ Docs  │ │  Lab  │ │  Lab  │ │Search │
+ │ Docs  │ │ Docs  │ │ Docs  │ │  Lab  │ │ Labs  │ │Search │
  │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │
  └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘
      │         │         │         │         │         │
@@ -136,7 +137,7 @@ Phase 4 adds one more agent:
 
 **Notes:**
 - Only agents for the user's selected target products are spawned. For example, if only RHEL AI is selected, no RHOAI, RHAII, or Lab research agents are created.
-- The two Lab agents (Predictive AI Lab, GenAI Lab) are RHOAI-specific. They are only spawned when RHOAI is a target product.
+- The Lab agents (Predictive AI Lab, GenAI Labs) are RHOAI-specific. They are only spawned when RHOAI is a target product. The GenAI Labs agent covers both GenAI lab repos: `genAI-lab-instructions` and `fed-aura-capital-rhai-workshop`.
 
 ## Learn More
 

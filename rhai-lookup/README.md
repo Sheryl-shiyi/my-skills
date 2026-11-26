@@ -23,10 +23,11 @@ For the best results, clone the official Red Hat documentation repos to your loc
 | `vllm-documentation` | RHAII | Product documentation for Red Hat AI Inference |
 | `predictiveAI-lab-instructions` | RHOAI | Hands-on lab for predictive AI / MLOps workflows |
 | `genAI-lab-instructions` | RHOAI | Hands-on lab for generative AI workflows |
+| `fed-aura-capital-rhai-workshop` | RHOAI | Hands-on workshop for generative AI workflows (inference / MaaS, RAG, agents / MCP / evals, guardrails) |
 
 ### Product-to-Repo Mapping
 
-- **RHOAI** questions use: `openshift-ai-documentation`, `predictiveAI-lab-instructions`, `genAI-lab-instructions`
+- **RHOAI** questions use: `openshift-ai-documentation`, `predictiveAI-lab-instructions`, `genAI-lab-instructions`, `fed-aura-capital-rhai-workshop`
 - **RHEL AI** questions use: `rhel-ai`
 - **RHAII** questions use: `vllm-documentation`
 

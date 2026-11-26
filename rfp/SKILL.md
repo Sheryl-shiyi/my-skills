@@ -49,6 +49,7 @@ Based on the target product selection from 1.2, discover and configure data sour
 When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
 - `predictiveAI-lab-instructions` (hands-on lab for predictive AI / MLOps workflows)
 - `genAI-lab-instructions` (hands-on lab for generative AI workflows)
+- `fed-aura-capital-rhai-workshop` (hands-on workshop for generative AI workflows on RHOAI: model serving with vLLM / llm-d / MaaS, system prompts and RAG / AutoRAG, agents with MCP / tracing / evaluation, and AI safety with guardrails / sandboxing). Lab content is AsciiDoc under `content/modules/ROOT/pages/`; the RHOAI version it targets is `rhoai_version` in `content/antora.yml`. Treat it as a second GenAI lab alongside `genAI-lab-instructions`.
 
 #### Tier 1: Local auto-discovery
 
@@ -112,7 +113,7 @@ Read the RFP questions file and organize the work:
 This phase has a deliberate two-step structure to calibrate quality before scaling up.
 
 ### Step 1: First Group (calibration)
-Complete research and draft answers for Group 1 only. For research, spawn **parallel agents by data source**: one agent per selected product doc repo (e.g., RHOAI docs, RHEL AI docs, RHAII docs), one for lab-instructions repos if selected, and one for web search. Each agent returns findings independently, then synthesize their results into draft answers. When synthesizing, clearly attribute capabilities to the correct product (RHOAI vs RHEL AI vs RHAII) rather than conflating them.
+Complete research and draft answers for Group 1 only. For research, spawn **parallel agents by data source**: one agent per selected product doc repo (e.g., RHOAI docs, RHEL AI docs, RHAII docs), one for lab repos (lab-instructions and workshop repos) if selected, and one for web search. Each agent returns findings independently, then synthesize their results into draft answers. When synthesizing, clearly attribute capabilities to the correct product (RHOAI vs RHEL AI vs RHAII) rather than conflating them.
 
 Present the draft to the user for review. The goal is to calibrate:
 - Answer length and depth
@@ -142,7 +143,7 @@ These rules reflect lessons learned from real RFP feedback:
 - **Use "Learn more:" not "References:"** for the link section heading. "References" sounds academic; "Learn more" is more natural in an RFP context.
 - **Learn more completeness**: Every answer must include a comprehensive "Learn more:" section with all relevant references found during research. Include:
   - Local doc file paths (e.g., assembly `.adoc` files from the product docs repo)
-  - Local lab file paths from lab-instructions repos, prefixed with `Lab:`
+  - Local lab file paths from lab repos (lab-instructions and workshop repos), prefixed with `Lab:`
   - Official documentation deep links (link to the specific section or page, not the top-level index)
   - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
   - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Phase 3; do not discard useful references during synthesis.

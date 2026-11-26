@@ -35,6 +35,7 @@ Based on the target product, discover local documentation repos using a three-ti
 When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
 - `predictiveAI-lab-instructions` (hands-on lab for predictive AI / MLOps workflows)
 - `genAI-lab-instructions` (hands-on lab for generative AI workflows)
+- `fed-aura-capital-rhai-workshop` (hands-on workshop for generative AI workflows on RHOAI: model serving with vLLM / llm-d / MaaS, system prompts and RAG / AutoRAG, agents with MCP / tracing / evaluation, and AI safety with guardrails / sandboxing). Lab content is AsciiDoc under `content/modules/ROOT/pages/`; the RHOAI version it targets is `rhoai_version` in `content/antora.yml`. Treat it as a second GenAI lab alongside `genAI-lab-instructions`.
 
 #### Tier 1: Local auto-discovery
 
@@ -97,7 +98,7 @@ Learn more:
 - **Cross-product coherence**: When multiple products are relevant, explain how they complement each other rather than listing them as disconnected options.
 - **Learn more completeness**: Every answer must include a comprehensive "Learn more:" section with all relevant references found during research. Include:
   - Local doc file paths (assembly `.adoc` and module `.adoc` files from the product docs repo)
-  - Local lab file paths from lab-instructions repos, prefixed with `Lab:`
+  - Local lab file paths from lab repos (lab-instructions and workshop repos), prefixed with `Lab:`
   - Official documentation deep links (link to the specific section or page, not the top-level index)
   - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
   - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Step 2; do not discard useful references during synthesis.
