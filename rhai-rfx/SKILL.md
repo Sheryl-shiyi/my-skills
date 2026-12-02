@@ -1,13 +1,13 @@
 ---
-name: rfp
-description: "Answer RFP (Request for Proposal) questions using local documentation repos and web research for the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Use this skill whenever the user wants to respond to RFP questions, answer supplier capability questionnaires, prepare POC requirement responses, or create technical response documents for customer-facing proposals. Trigger on any language: English (RFP, proposal response, vendor assessment, due diligence questions), Chinese (技术问卷, 供应商能力评估, 回答RFP, 提案回复), or others. Also trigger when the user asks to answer a set of product capability questions from a file, or mentions preparing answers for a customer evaluation."
+name: rhai-rfx
+description: "Answer RFP (Request for Proposal) and RFI (Request for Information) questions using local documentation repos and web research for the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Use this skill whenever the user wants to respond to RFP questions, answer supplier capability questionnaires, prepare POC requirement responses, or create technical response documents for customer-facing proposals. Trigger on any language: English (RFP, RFI, RFx, request for information, proposal response, vendor assessment, due diligence questions), Chinese (技术问卷, 供应商能力评估, 回答RFP, 回答RFI, 信息征询, 提案回复), or others. Also trigger when the user asks to answer a set of product capability questions from a file, or mentions preparing answers for a customer evaluation."
 ---
 
-# RFP Response Workflow
+# RFP and RFI Response Workflow
 
-A structured, repeatable workflow for answering RFP questions about product capabilities. Designed for speed and quality through parallel research, incremental file saves, and built-in review checkpoints.
+A structured, repeatable workflow for answering RFP and RFI questions about product capabilities. Designed for speed and quality through parallel research, incremental file saves, and built-in review checkpoints.
 
-This workflow was refined through real RFP experience. Each phase exists to prevent a specific class of mistakes: scope confirmation prevents irrelevant content, incremental saves prevent context loss, and reviewer agents catch technical errors before the customer sees them.
+This workflow was refined through real RFP and RFI experience. Each phase exists to prevent a specific class of mistakes: scope confirmation prevents irrelevant content, incremental saves prevent context loss, and reviewer agents catch technical errors before the customer sees them.
 
 ## Phase 1: Scope Confirmation
 
@@ -19,11 +19,11 @@ Use `AskUserQuestion` to gather the items below. Two rules keep this phase short
 
 The items to cover:
 
-### 1.1 RFP Questions File
-Ask the user for the file path containing the RFP questions. Read it immediately and display a summary (number of questions, themes you notice).
+### 1.1 Questions File
+Ask the user for the file path containing the RFP or RFI questions. Read it immediately and display a summary (number of questions, themes you notice).
 
 ### 1.2 Target Product
-Ask the user which Red Hat AI product(s) this RFP targets. This is the most important scoping decision because it determines which documentation repos and data sources are relevant.
+Ask the user which Red Hat AI product(s) the questions target. This is the most important scoping decision because it determines which documentation repos and data sources are relevant.
 
 Options (multi-select):
 - **RHOAI (Red Hat OpenShift AI)**: The full AI/ML platform on OpenShift, covering workbenches, model serving, pipelines, distributed workloads, model registry, model catalog, AI safety, monitoring, and more.
@@ -36,7 +36,7 @@ Ask the user to confirm the technology scope. This determines which product feat
 
 Options: Predictive AI/ML only, Generative AI/LLM only, or both.
 
-Once confirmed, strictly filter all research and answers to this scope throughout the entire workflow. Scope leakage (e.g., mentioning LLM-specific features in a predictive-AI-only RFP) is the most costly mistake because it requires rewriting, not just editing.
+Once confirmed, strictly filter all research and answers to this scope throughout the entire workflow. Scope leakage (e.g., mentioning LLM-specific features in a predictive-AI-only RFP or RFI) is the most costly mistake because it requires rewriting, not just editing.
 
 ### 1.4 Data Sources
 Based on the target product selection from 1.2, discover and configure data sources through a three-tier process:
@@ -101,7 +101,7 @@ The product docs don't cover everything a platform or security team asks about: 
   2. **Look for a local clone first**, the same way as for the docs repos: search the home directory with the `find` command from Tier 1 for a repo root named `<repo>` whose `origin` points to `github.com/red-hat-data-services/<repo>`. An `opendatahub-io` clone is upstream and has no `rhoai-X.Y` branches. If you find one, confirm it with the user, run `git -C <clone> fetch origin rhoai-X.Y`, and read the branch through a worktree, as for the docs release branch, so the user's checkout isn't touched: `git -C <clone> worktree add --track -b rhoai-X.Y ../<repo>-rhoai-X.Y origin/rhoai-X.Y`. If that worktree already exists, update it with `git -C <worktree> pull`.
   3. **Otherwise use the persistent cache**: one shallow clone per version, which later sessions reuse.
      ```bash
-     dir=~/.cache/rfp-src/<repo>@rhoai-X.Y
+     dir=~/.cache/rhai-src/<repo>@rhoai-X.Y
      if [ -d "$dir" ]; then
        git -C "$dir" fetch --depth 1 origin rhoai-X.Y && git -C "$dir" reset --hard FETCH_HEAD
      else
@@ -127,7 +127,7 @@ After all repos are resolved, present a summary table of all confirmed data sour
 Web search is always available as a supplementary source in addition to local repos, regardless of product selection.
 
 ### 1.5 Audience
-Ask who will read the RFP response. This affects technical depth, terminology, and what details to include or omit.
+Ask who will read the response. This affects technical depth, terminology, and what details to include or omit.
 
 Options: Technical evaluator, procurement, ML engineer, GenAI engineer, data scientist, or custom.
 
@@ -147,7 +147,7 @@ Ask the user to confirm:
 
 ## Phase 2: Analysis and Grouping
 
-Read the RFP questions file and organize the work:
+Read the questions file and organize the work:
 
 1. Group questions by theme (e.g., training, model serving, monitoring, data access, pipelines). Questions that share underlying product features should be in the same group to avoid redundant research.
 
@@ -194,7 +194,7 @@ Review every draft yourself before moving on, and spot-check the claims that mat
 
 Research and drafting agents should return focused, fact-based output without unnecessary preamble or repetition. When a question spans multiple products (e.g., "How do you serve models?"), present capabilities from each relevant product and explain how they relate (e.g., RHOAI provides model serving on OpenShift, and RHAII provides standalone inference serving via vLLM).
 
-**Incremental file saves**: After each group's answers are confirmed (or after batch completion), write them to the internal version file immediately. Do not accumulate all answers in conversation context. Long RFP sessions risk context compression, and confirmed content should be persisted to disk.
+**Incremental file saves**: After each group's answers are confirmed (or after batch completion), write them to the internal version file immediately. Do not accumulate all answers in conversation context. Long sessions risk context compression, and confirmed content should be persisted to disk.
 
 ### Research Rules (include these in every research agent's prompt)
 
@@ -209,7 +209,7 @@ Research and drafting agents should return focused, fact-based output without un
 
 ### Writing Rules (apply to all answers)
 
-These rules reflect lessons learned from real RFP feedback:
+These rules reflect lessons learned from real RFP and RFI feedback:
 
 - **Scope discipline**: Only include features within the confirmed technology scope. When in doubt, leave it out.
 - **Product attribution**: Always be clear about which product provides a capability. Use full product names on first mention (Red Hat OpenShift AI, Red Hat AI Inference) and abbreviations thereafter (RHOAI, RHAII). Do not blend capabilities from different products into a single vague statement.
@@ -217,7 +217,7 @@ These rules reflect lessons learned from real RFP feedback:
 - **No internal resource mentions**: Information from internal labs, private repos, or non-public tutorials can inform your answers, but never mention them in the text. Phrase the information naturally as product capability.
 - **Customer-ready body**: Write the answer body as text the customer can read as is. Put provenance (which doc page or code path a fact comes from), version history (for example "GA since 3.4"), doc-versus-code discrepancies and reviewer guidance in the Note, not in the body. If an internal-only sentence has to stay inline, wrap it in `<!-- internal -->...<!-- /internal -->`. The Phase 7 script removes it from the customer version, and a markdown preview of the internal file still shows the text.
 - **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead. Em-dashes are a distinctive pattern of AI-generated text.
-- **Use "Learn more:" not "References:"** for the link section heading. "References" sounds academic; "Learn more" is more natural in an RFP context.
+- **Use "Learn more:" not "References:"** for the link section heading. "References" sounds academic; "Learn more" is more natural in an RFP or RFI context.
 - **Learn more completeness**: Every answer must include a comprehensive "Learn more:" section with all relevant references found during research. Include:
   - Local doc file paths (e.g., assembly `.adoc` files from the product docs repo)
   - Local lab file paths from lab repos (lab-instructions and workshop repos), prefixed with `Lab:`
@@ -242,7 +242,7 @@ Recommend a reviewer persona based on the confirmed scope and audience:
 Present the recommendation and let the user confirm or adjust.
 
 ### Reviewer Agent
-Spawn a reviewer agent with the confirmed persona. The reviewer reads the complete RFP answers file and checks:
+Spawn a reviewer agent with the confirmed persona. The reviewer reads the complete answers file and checks:
 - **Technical accuracy**: Do claims match what the product actually does?
 - **Logical consistency**: Do answers contradict each other? Are cross-references correct?
 - **Scope leakage**: Any features from the wrong technology domain?

@@ -83,7 +83,7 @@ The product docs don't cover every behaviour question: which components mount a 
   2. **Look for a local clone first**, the same way as for the docs repos: search the home directory with the `find` command from Tier 1 for a repo root named `<repo>` whose `origin` points to `github.com/red-hat-data-services/<repo>`. An `opendatahub-io` clone is upstream and has no `rhoai-X.Y` branches. If you find one, confirm it with the user, run `git -C <clone> fetch origin rhoai-X.Y`, and read the branch through a worktree, as for the docs release branch, so the user's checkout isn't touched: `git -C <clone> worktree add --track -b rhoai-X.Y ../<repo>-rhoai-X.Y origin/rhoai-X.Y`. If that worktree already exists, update it with `git -C <worktree> pull`.
   3. **Otherwise use the persistent cache**: one shallow clone per version, which later sessions reuse.
      ```bash
-     dir=~/.cache/rfp-src/<repo>@rhoai-X.Y
+     dir=~/.cache/rhai-src/<repo>@rhoai-X.Y
      if [ -d "$dir" ]; then
        git -C "$dir" fetch --depth 1 origin rhoai-X.Y && git -C "$dir" reset --hard FETCH_HEAD
      else

@@ -34,7 +34,7 @@ The checked-out branch is often not the published version. For `openshift-ai-doc
 
 ### Public Source Code (Optional)
 
-For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rfp-src/` that later sessions reuse. It only reads the code.
+For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rhai-src/` that later sessions reuse. It only reads the code.
 
 Tip: clone the repos you need once into a folder of your own, for example `git clone --filter=blob:none https://github.com/red-hat-data-services/<repo>.git`. The skill finds and reuses them. A blobless clone keeps every branch and downloads file contents only when they are needed.
 
@@ -42,14 +42,14 @@ Tip: clone the repos you need once into a folder of your own, for example `git c
 
 This skill still works without any local repos, falling back to web search (redhat.com, access.redhat.com, docs.redhat.com). However, local repos provide more precise coverage and enable local file references in answers.
 
-## RHAI Lookup vs RFP Skill
+## RHAI Lookup vs RHAI RFx Skill
 
-For batch RFP / questionnaire responses, see the [RFP skill](https://github.com/Sheryl-shiyi/my-skills/tree/main/rfp).
+For batch RFP, RFI or questionnaire responses, see the [RHAI RFx skill](https://github.com/Sheryl-shiyi/my-skills/tree/main/rhai-rfx).
 
-| | RHAI Lookup | RFP |
+| | RHAI Lookup | RHAI RFx |
 |---|---|---|
-| **Use case** | Single question, quick lookup | Batch RFP / questionnaire response |
-| **Input** | A question in conversation | An RFP questions file |
+| **Use case** | Single question, quick lookup | Batch RFP, RFI or questionnaire response |
+| **Input** | A question in conversation | An RFP or RFI questions file |
 | **Output** | Direct answer with local refs | Internal + customer-facing documents |
 | **Flow** | Ask → Research → Answer | 6-phase workflow with review |
 | **References** | Public URLs + local file paths | Public URLs only (customer-safe) |

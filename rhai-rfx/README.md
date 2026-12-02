@@ -1,6 +1,6 @@
-# RFP Response Skill
+# RHAI RFx Skill (RFP and RFI)
 
-A Claude Code skill for answering RFP (Request for Proposal) questions about the Red Hat AI product portfolio.
+A Claude Code skill for answering RFP (Request for Proposal) and RFI (Request for Information) questions about the Red Hat AI product portfolio. Invoke it with `/rhai-rfx`.
 
 ## Supported Products
 
@@ -36,7 +36,7 @@ The checked-out branch is often not the published version. For `openshift-ai-doc
 
 ### Public Source Code (Optional)
 
-For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rfp-src/` that later sessions reuse. It only reads the code.
+For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rhai-src/` that later sessions reuse. It only reads the code.
 
 Tip: clone the repos you need once into a folder of your own, for example `git clone --filter=blob:none https://github.com/red-hat-data-services/<repo>.git`. The skill finds and reuses them. A blobless clone keeps every branch and downloads file contents only when they are needed.
 
@@ -50,7 +50,7 @@ The skill runs through 6 phases, with user checkpoints between each phase:
 
 ```
 Phase 1: Scope Confirmation
-  User provides RFP file
+  User provides the questions file
        │
        ▼
   Select target product(s): RHOAI / RHAII
@@ -161,7 +161,7 @@ Phase 4 adds one more agent:
 
 ## Learn More
 
-For a deeper look at how this skill applies the Agentic Search pattern, see slides 12-14 of [From RAG to Agentic Search](https://sheryl-shiyi.github.io/Sheryl-Slides/from-rag-to-agentic-search/), which walks through the architecture and workflow using this RFP skill as a case study.
+For a deeper look at how this skill applies the Agentic Search pattern, see slides 12-14 of [From RAG to Agentic Search](https://sheryl-shiyi.github.io/Sheryl-Slides/from-rag-to-agentic-search/), which walks through the architecture and workflow using this skill as a case study.
 
 ## Demo
 
