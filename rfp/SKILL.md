@@ -1,6 +1,6 @@
 ---
 name: rfp
-description: "Answer RFP (Request for Proposal) questions using local documentation repos and web research for the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI), RHAII (Red Hat AI Inference), and RHEL AI (Red Hat Enterprise Linux AI). Use this skill whenever the user wants to respond to RFP questions, answer supplier capability questionnaires, prepare POC requirement responses, or create technical response documents for customer-facing proposals. Trigger on any language: English (RFP, proposal response, vendor assessment, due diligence questions), Chinese (技术问卷, 供应商能力评估, 回答RFP, 提案回复), or others. Also trigger when the user asks to answer a set of product capability questions from a file, or mentions preparing answers for a customer evaluation."
+description: "Answer RFP (Request for Proposal) questions using local documentation repos and web research for the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Use this skill whenever the user wants to respond to RFP questions, answer supplier capability questionnaires, prepare POC requirement responses, or create technical response documents for customer-facing proposals. Trigger on any language: English (RFP, proposal response, vendor assessment, due diligence questions), Chinese (技术问卷, 供应商能力评估, 回答RFP, 提案回复), or others. Also trigger when the user asks to answer a set of product capability questions from a file, or mentions preparing answers for a customer evaluation."
 ---
 
 # RFP Response Workflow
@@ -23,10 +23,9 @@ Ask the user which Red Hat AI product(s) this RFP targets. This is the most impo
 
 Options (multi-select):
 - **RHOAI (Red Hat OpenShift AI)**: The full AI/ML platform on OpenShift, covering workbenches, model serving, pipelines, distributed workloads, model registry, model catalog, AI safety, monitoring, and more.
-- **RHEL AI (Red Hat Enterprise Linux AI)**: InstructLab-based model customization (synthetic data generation, training, fine-tuning) on bare-metal RHEL.
 - **RHAII (Red Hat AI Inference)**: Standalone vLLM-based inference server for model deployment, speculative decoding, tool calling, LLM compression, certified containers, and disconnected install.
 
-The user may select one, two, or all three. This selection drives everything downstream: data source inclusion, research agent allocation, and answer scoping.
+The user may select one or both. This selection drives everything downstream: data source inclusion, research agent allocation, and answer scoping.
 
 ### 1.3 Technology Scope
 Ask the user to confirm the technology scope. This determines which product features are relevant and which must be excluded.
@@ -43,7 +42,6 @@ Based on the target product selection from 1.2, discover and configure data sour
 | Target Product | Repo Directory Name | Version Attribute File | Branch with the published docs |
 |---|---|---|---|
 | RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) | `stage-X.Y` for version X.Y |
-| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) | Check `git branch -r` for the branch that matches the target version |
 | RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) | Check `git branch -r` for the branch that matches the target version |
 
 When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
@@ -79,7 +77,7 @@ The checked-out branch is often not the published version. In `openshift-ai-docu
 #### Tier 2: User-provided path
 
 If a required repo is NOT found locally, ask the user:
-- **Provide a path**: "I couldn't find `rhel-ai` on your machine. Do you have it cloned somewhere? If so, please provide the path."
+- **Provide a path**: "I couldn't find `vllm-documentation` on your machine. Do you have it cloned somewhere? If so, please provide the path."
 - **Skip**: "Skip this repo and rely on web search instead."
 
 #### Tier 3: Web-only fallback
@@ -127,7 +125,7 @@ Read the RFP questions file and organize the work:
 This phase has a deliberate two-step structure to calibrate quality before scaling up.
 
 ### Step 1: First Group (calibration)
-Complete research and draft answers for Group 1 only. For research, spawn **parallel agents by data source**: one agent per selected product doc repo (e.g., RHOAI docs, RHEL AI docs, RHAII docs), one for lab repos (lab-instructions and workshop repos) if selected, and one for web search. Each agent returns findings independently, then synthesize their results into draft answers. When synthesizing, clearly attribute capabilities to the correct product (RHOAI vs RHEL AI vs RHAII) rather than conflating them.
+Complete research and draft answers for Group 1 only. For research, spawn **parallel agents by data source**: one agent per selected product doc repo (e.g., RHOAI docs, RHAII docs), one for lab repos (lab-instructions and workshop repos) if selected, and one for web search. Each agent returns findings independently, then synthesize their results into draft answers. When synthesizing, clearly attribute capabilities to the correct product (RHOAI vs RHAII) rather than conflating them.
 
 Present the draft to the user for review. The goal is to calibrate:
 - Answer length and depth
@@ -141,7 +139,7 @@ Wait for explicit confirmation before proceeding to remaining groups.
 ### Step 2: Remaining Groups (batch)
 After calibration, process remaining groups. For each group, spawn **parallel research agents by data source** (same pattern as Step 1): each agent independently searches one product doc repo / lab repo / web, then return results for synthesis. Multiple groups can be researched in parallel if they are independent.
 
-Each agent should return focused, fact-based findings without unnecessary preamble or repetition. Synthesize the best information from all agents into the final draft answers. When a question spans multiple products (e.g., "How do you serve models?"), present capabilities from each relevant product and explain how they relate (e.g., RHOAI provides model serving on OpenShift, RHAII provides standalone inference serving via vLLM, RHEL AI enables model customization before deployment).
+Each agent should return focused, fact-based findings without unnecessary preamble or repetition. Synthesize the best information from all agents into the final draft answers. When a question spans multiple products (e.g., "How do you serve models?"), present capabilities from each relevant product and explain how they relate (e.g., RHOAI provides model serving on OpenShift, and RHAII provides standalone inference serving via vLLM).
 
 **Incremental file saves**: After each group's answers are confirmed (or after batch completion), write them to the internal version file immediately. Do not accumulate all answers in conversation context. Long RFP sessions risk context compression, and confirmed content should be persisted to disk.
 
@@ -161,7 +159,7 @@ Each agent should return focused, fact-based findings without unnecessary preamb
 These rules reflect lessons learned from real RFP feedback:
 
 - **Scope discipline**: Only include features within the confirmed technology scope. When in doubt, leave it out.
-- **Product attribution**: Always be clear about which product provides a capability. Use full product names on first mention (Red Hat OpenShift AI, Red Hat AI Inference, Red Hat Enterprise Linux AI) and abbreviations thereafter (RHOAI, RHAII, RHEL AI). Do not blend capabilities from different products into a single vague statement.
+- **Product attribution**: Always be clear about which product provides a capability. Use full product names on first mention (Red Hat OpenShift AI, Red Hat AI Inference) and abbreviations thereafter (RHOAI, RHAII). Do not blend capabilities from different products into a single vague statement.
 - **Confident but precise language**: Say "supports" when the documentation confirms it. Do not overstate ("natively integrates" when docs only "list as supported option") or understate ("lists" sounds uncertain).
 - **No internal resource mentions**: Information from internal labs, private repos, or non-public tutorials can inform your answers, but never mention them in the text. Phrase the information naturally as product capability.
 - **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead. Em-dashes are a distinctive pattern of AI-generated text.
@@ -174,7 +172,7 @@ These rules reflect lessons learned from real RFP feedback:
   - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Phase 3; do not discard useful references during synthesis.
 - **Feature maturity**: When mentioning features, note maturity level (GA, Technology Preview, Developer Preview) where relevant. This sets honest expectations.
 - **Note on uncertain points**: End every answer in the internal version with a blockquote that starts with `> **Note (uncertain points, internal only):**`. List everything a reviewer should double-check: behaviour the published docs don't cover, contradictions between doc pages, inferences, workarounds nobody has tested, findings that come only from pre-release content, and version-specific details. Write "None." if there is nothing to flag. The Note is for the user, and it is removed from the customer-facing version.
-- **Cross-product coherence**: When multiple products are relevant to a question, explain how they complement each other in the Red Hat AI portfolio rather than listing them as disconnected options. For example: "RHEL AI enables model customization via InstructLab, RHOAI provides the platform for deploying and managing those models on OpenShift, and RHAII offers standalone high-performance inference serving."
+- **Cross-product coherence**: When multiple products are relevant to a question, explain how they complement each other in the Red Hat AI portfolio rather than listing them as disconnected options. For example: "RHOAI provides the platform for building, deploying and managing models on OpenShift, and RHAII offers standalone high-performance inference serving with vLLM."
 
 ## Phase 4: Review and Correction
 
@@ -259,10 +257,9 @@ Example for a nested section (anchor):
 **Derive the section path for modules:**
 Modules are always anchors. Find the parent assembly that includes the module, then construct the URL as `book_slug/parent_chapter_id#module_id`.
 
-### 5.2 RHEL AI (rhel-ai) and RHAII (vllm-documentation)
+### 5.2 RHAII (vllm-documentation)
 
 Apply the same pattern. Key differences:
-- **RHEL AI base**: `https://docs.redhat.com/en/documentation/red_hat_enterprise_linux_ai/{version}/html/{book_slug}/{section_path}`
 - **RHAII base**: `https://docs.redhat.com/en/documentation/red_hat_ai_inference/{version}/html/{book_slug}/{section_path}`
 - Read versions from `_attributes/attributes.adoc` (`:product-version:` or product-specific version attributes).
 - Find the book by searching `master.adoc` files in the repo root directories (the directory naming convention may differ from RHOAI).
