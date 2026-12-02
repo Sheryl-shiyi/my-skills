@@ -26,11 +26,11 @@ Based on the target product, discover local documentation repos using a three-ti
 
 **Product-to-repo mapping:**
 
-| Target Product | Repo Directory Name | Version Attribute File |
-|---|---|---|
-| RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) |
-| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) |
-| RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) |
+| Target Product | Repo Directory Name | Version Attribute File | Branch with the published docs |
+|---|---|---|---|
+| RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) | `stage-X.Y` for version X.Y |
+| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) | Check `git branch -r` for the branch that matches the target version |
+| RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) | Check `git branch -r` for the branch that matches the target version |
 
 When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
 - `predictiveAI-lab-instructions` (hands-on lab for predictive AI / MLOps workflows)
@@ -43,10 +43,24 @@ For each repo directory name needed, run a global search on the local filesystem
 
 If a repo is found:
 1. Print the absolute path and ask the user to confirm it is the correct repo.
-2. Read the version attribute file and print the current version.
-3. Remind the user: "This repo is on version X.Y. You may want to run `git pull` to get the latest updates."
+2. Identify the product version the question is about. Take it from the question if it is stated; otherwise ask, or default to the latest published version and say so.
+3. Offer to update the repo first: "Would you like me to run `git fetch` and `git pull` so the branches are current?"
+4. Pick the branch that holds the **published** docs for that version (see *Release branch* below), and print its version attribute and last commit date.
 
 If multiple matches are found, list all paths and let the user choose.
+
+#### Release branch
+
+The checked-out branch is often not the published version. In `openshift-ai-documentation`, the published docs for version X.Y live on `stage-X.Y`. `main` can already contain the next release's early-access content while `:vernum:` still reads X.Y, so the version attribute alone doesn't tell you which release you are reading.
+
+1. List the remote branches (`git branch -r`) and find the one for the target version. For RHOAI, that is `origin/stage-X.Y`. For other repos, look for the branch whose name matches the version, and ask the user if it isn't clear.
+2. Read that branch without touching the user's checkout, by adding a worktree next to the repo:
+   ```bash
+   git -C <repo> worktree add --track -b stage-X.Y ../<repo>-stage-X.Y origin/stage-X.Y
+   ```
+   If the worktree already exists, update it with `git -C <worktree> pull` instead.
+3. Point every research agent at the worktree. Use `main` only as a roadmap signal, and label anything found only there as pre-release (for example "3.6 EA only"). Never present it as current behaviour.
+4. Tell the user which branch you are using and why, especially when it differs from their checkout.
 
 #### Tier 2: User-provided path
 
@@ -60,13 +74,23 @@ For any product whose local repo is unavailable, fall back to web search (redhat
 
 ### 1.3 Session Caching
 
-After the first question, cache the discovered repo paths for the rest of the session. For subsequent questions, skip re-discovery and reuse the cached paths. If the user asks about a new product not covered in the initial discovery, run discovery only for that product's repos and add them to the cache.
+After the first question, cache the discovered repo paths, the target version and the release-branch worktree paths for the rest of the session. For subsequent questions, skip re-discovery and reuse the cached paths. If the user asks about a new product not covered in the initial discovery, run discovery only for that product's repos and add them to the cache.
 
 ## Step 2: Research
 
 Spawn **parallel agents by data source**: one agent per relevant local repo, one for lab repos if applicable, and one for web search. Each agent independently searches its data source for information relevant to the user's question.
 
 Each agent should return focused, fact-based findings with specific file paths (for local repos) or URLs (for web results). No preamble or filler.
+
+Include these research rules in every agent's prompt:
+- **Use the release branch** chosen in Step 1.2, and label anything found only on `main` as pre-release.
+- **Cite only published content.** The docs repos contain material that is not on docs.redhat.com. A file counts as published only if all of these hold:
+  - It is reachable through the include chain from a book's `master.adoc` (for RHOAI, `self-managed-*/master.adoc`). Files that nothing includes, and topic maps under `maps/`, are not published.
+  - Neither the include line nor the text you cite is inside a `////` comment block or commented out with `//`. Release notes often keep older known issues in comment blocks.
+  - For release notes, especially Early Access notes, the item still appears on the live docs.redhat.com page. Early Access books are replaced when a newer build ships, so an item that is in the repo can be gone from the published page.
+
+  Unpublished material can help you understand a feature, but don't state it as a product fact or link to it. If it matters, tell the user it is unpublished.
+- **Jira IDs**: cite a known issue's Jira ID only if it appears in the published release notes, and link it to its release-notes anchor.
 
 ## Step 3: Answer
 
@@ -111,7 +135,7 @@ When you reference a local adoc file in "Learn more:", also construct and includ
 
 **Base URL**: `https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/{vernum}/html/{book_slug}/{section_path}`
 
-**Find the version**: Read `:vernum:` from `_artifacts/document-attributes-global.adoc`.
+**Find the version**: Read `:vernum:` from `_artifacts/document-attributes-global.adoc` on the release branch you chose in Step 1.2.
 
 **Find the book**: An adoc file in `assemblies/` or `modules/` is included by a `master.adoc` in a `self-managed-*` directory. To find which book:
 ```bash

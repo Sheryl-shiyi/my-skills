@@ -31,6 +31,10 @@ For the best results, clone the official Red Hat documentation repos to your loc
 - **RHEL AI** questions use: `rhel-ai`
 - **RHAII** questions use: `vllm-documentation`
 
+### Release Branches
+
+The checked-out branch is often not the published version. For `openshift-ai-documentation`, the published docs for version X.Y live on `stage-X.Y`, while `main` may already hold the next release's early-access content. The skill finds the branch for the version you ask about and reads it through a `git worktree`, so your own checkout is not touched. It cites only content that is actually published on docs.redhat.com.
+
 ### Without Local Repos
 
 This skill still works without any local repos, falling back to web search (redhat.com, access.redhat.com, docs.redhat.com). However, local repos provide more precise coverage and enable local file references in answers.
