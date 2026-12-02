@@ -38,6 +38,8 @@ The checked-out branch is often not the published version. For `openshift-ai-doc
 
 For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rfp-src/` that later sessions reuse. It only reads the code.
 
+Tip: clone the repos you need once into a folder of your own, for example `git clone --filter=blob:none https://github.com/red-hat-data-services/<repo>.git`. The skill finds and reuses them. A blobless clone keeps every branch and downloads file contents only when they are needed.
+
 ### Without Local Repos
 
 This skill still works without any local repos. If the documentation repos are not found on your machine, the skill falls back to web search (redhat.com, access.redhat.com, docs.redhat.com) as the data source. However, local repos provide more precise and comprehensive coverage than web search alone.

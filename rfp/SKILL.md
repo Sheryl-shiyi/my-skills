@@ -55,12 +55,15 @@ When RHOAI is a target product, also search for these RHOAI-specific supplementa
 
 #### Tier 1: Local auto-discovery
 
-For each repo directory name needed (determined by 1.2), run a global search on the local filesystem using `find` (scoped to the user's home directory to avoid scanning system paths). Search by the exact directory name.
+For each repo directory name needed (determined by 1.2), run a global search on the local filesystem using `find` (scoped to the user's home directory to avoid scanning system paths). Search by the exact directory name. Count only repo roots: a folder with the same name inside another repo (for example `kserve/python/kserve`) is not a clone.
+```bash
+find ~ -maxdepth 6 \( -path "$HOME/Library" -o -name node_modules -o -name .Trash \) -prune -o -type d -name <repo> -exec test -e '{}/.git' \; -print 2>/dev/null
+```
 
 If a repo is found:
 1. Print the absolute path and ask the user to confirm it is the correct repo (there may be multiple copies; let the user pick).
 2. Confirm which product version the customer targets. Ask, or take it from the questions file.
-3. Offer to update the repo first: "Would you like me to run `git fetch` and `git pull` so the branches are current?"
+3. Offer to update the repo first: "Would you like me to run `git fetch` and `git pull` so the branches are current?" If the repo sits in a folder with an update script, such as `pull-all.sh`, offer to run that instead; it can update every repo and worktree in one go. The docs repos are on Red Hat's internal GitLab: if the update fails because GitLab can't be reached, ask the user to connect to the VPN, and don't continue silently with stale content.
 4. Pick the branch that holds the **published** docs for that version (see *Release branch* below), and print its version attribute and last commit date.
 
 If multiple matches are found for the same repo name, list all paths and let the user choose which one to use.
@@ -95,7 +98,7 @@ The product docs don't cover everything a platform or security team asks about: 
 - **Where (RHOAI):** the `red-hat-data-services` GitHub organization holds the downstream repos, with release branches named `rhoai-X.Y` (and `rhoai-X.Y.Z` for each z-stream). The platform operator is `rhods-operator`. Component repos include `kserve`, `odh-model-controller`, `odh-dashboard`, `kubeflow` (notebook controller), `data-science-pipelines-operator`, `trustyai-service-operator`, `model-registry-operator`, `mlflow-operator` and `models-as-a-service`. The upstream equivalents are in `opendatahub-io`. For other products, use public source only if you can map the product version to a branch or tag.
 - **How:**
   1. Check that the release branch exists, for example `gh api repos/red-hat-data-services/<repo>/branches/rhoai-X.Y`.
-  2. **Look for a local clone first**, the same way as for the docs repos: search the home directory for a directory named `<repo>` whose `origin` points to `github.com/red-hat-data-services/<repo>`. An `opendatahub-io` clone is upstream and has no `rhoai-X.Y` branches. If you find one, confirm it with the user, run `git -C <clone> fetch origin rhoai-X.Y`, and read the branch through a worktree, as for the docs release branch, so the user's checkout isn't touched: `git -C <clone> worktree add --track -b rhoai-X.Y ../<repo>-rhoai-X.Y origin/rhoai-X.Y`. If that worktree already exists, update it with `git -C <worktree> pull`.
+  2. **Look for a local clone first**, the same way as for the docs repos: search the home directory with the `find` command from Tier 1 for a repo root named `<repo>` whose `origin` points to `github.com/red-hat-data-services/<repo>`. An `opendatahub-io` clone is upstream and has no `rhoai-X.Y` branches. If you find one, confirm it with the user, run `git -C <clone> fetch origin rhoai-X.Y`, and read the branch through a worktree, as for the docs release branch, so the user's checkout isn't touched: `git -C <clone> worktree add --track -b rhoai-X.Y ../<repo>-rhoai-X.Y origin/rhoai-X.Y`. If that worktree already exists, update it with `git -C <worktree> pull`.
   3. **Otherwise use the persistent cache**: one shallow clone per version, which later sessions reuse.
      ```bash
      dir=~/.cache/rfp-src/<repo>@rhoai-X.Y
