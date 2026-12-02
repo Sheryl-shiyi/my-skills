@@ -36,7 +36,7 @@ The checked-out branch is often not the published version. For `openshift-ai-doc
 
 ### Public Source Code (Optional)
 
-For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`), and it shallow-clones only the repos it needs into `/tmp`, read-only.
+For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rfp-src/` that later sessions reuse. It only reads the code.
 
 ### Without Local Repos
 

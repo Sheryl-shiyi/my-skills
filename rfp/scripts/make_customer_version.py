@@ -10,6 +10,9 @@ For each input file named <name>-internal.md the script writes <name>.md:
     outside that folder (internal/<batch>/x-internal.md -> <batch>/x.md).
 
 What it removes or changes:
+  - internal-only spans wrapped in <!-- internal --> ... <!-- /internal -->,
+    on one line or across several lines (the markers are HTML comments, so
+    a markdown preview of the internal file still shows the text between them)
   - the optional header blockquote that starts with "> **Internal version.**"
   - every "> **Note (uncertain points, internal only):**" blockquote
   - "- Local: ..." and "- Lab: ..." list items
@@ -18,13 +21,15 @@ What it removes or changes:
         inline "[text](https://...)"           ->  "text (https://...)"
         in-file anchors "[2.2](#...)"           ->  "2.2"
 
---rewrites applies customer-only wording changes after the conversion. The
+--rewrites is a fallback for customer-only wording that can't be expressed
+with internal markers. It applies after the conversion. The
 file is a JSON list whose entries are either ["old text", "new text"] or
 {"regex": "pattern", "replace": "replacement"}. Rules that match nothing in
 any input file are reported, so stale rules are easy to spot.
 
 After writing, the script checks each output for leftovers (local paths,
-Notes, markdown links, em-dashes) and prints a warning for each one found.
+Notes, markdown links, unbalanced internal markers, em-dashes) and prints a
+warning for each one found.
 """
 import argparse
 import json
@@ -34,11 +39,13 @@ from pathlib import Path
 
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 LEARN_ITEM = re.compile(r"^(\s*)- \[([^\]]+)\]\((https?://[^)\s]+)\)(?::\s*(.*))?$")
+INTERNAL_SPAN = re.compile(r"[ \t]*<!--\s*internal\s*-->.*?<!--\s*/internal\s*-->", re.S)
 INTERNAL_BLOCK_STARTS = ("> **Internal version.**", "> **Note (uncertain points")
 LEFTOVER_CHECKS = {
     "local path": re.compile(r"(^|[\s`(])/(Users|home)/"),
     "internal Note": re.compile(r"internal only"),
     "markdown link": re.compile(r"\]\((https?://|#)"),
+    "internal marker": re.compile(r"<!--\s*/?internal\s*-->"),
     "em-dash": re.compile("\u2014"),
 }
 
@@ -57,8 +64,14 @@ def convert_links(line: str) -> str:
     return LINK.sub(repl, line)
 
 
+def strip_internal_spans(src: str) -> str:
+    src = INTERNAL_SPAN.sub("", src)
+    # a line that held only an internal span is now blank or whitespace
+    return "\n".join(line.rstrip() for line in src.split("\n"))
+
+
 def transform(src: str) -> str:
-    out, lines, i = [], src.splitlines(), 0
+    out, lines, i = [], strip_internal_spans(src).splitlines(), 0
     while i < len(lines):
         line = lines[i]
         if line.startswith(INTERNAL_BLOCK_STARTS):
