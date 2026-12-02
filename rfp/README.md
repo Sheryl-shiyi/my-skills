@@ -34,6 +34,10 @@ For the best results, clone the official Red Hat documentation repos to your loc
 
 The checked-out branch is often not the published version. For `openshift-ai-documentation`, the published docs for version X.Y live on `stage-X.Y`, while `main` may already hold the next release's early-access content. The skill finds the branch for the customer's target version and reads it through a `git worktree`, so your own checkout is not touched. It cites only content that is actually published on docs.redhat.com.
 
+### Public Source Code (Optional)
+
+For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`), and it shallow-clones only the repos it needs into `/tmp`, read-only.
+
 ### Without Local Repos
 
 This skill still works without any local repos. If the documentation repos are not found on your machine, the skill falls back to web search (redhat.com, access.redhat.com, docs.redhat.com) as the data source. However, local repos provide more precise and comprehensive coverage than web search alone.
@@ -65,10 +69,13 @@ Phase 2: Analysis & Grouping
        │
        ▼
 Phase 3: Research & Drafting
-  Group 1 (calibration) → user reviews style/depth
+  Research all groups in parallel → findings saved to disk
        │
        ▼
-  Remaining groups (batch) → incremental file saves
+  Draft group 1 (calibration) → user reviews style/depth
+       │
+       ▼
+  Drafting agents write the remaining groups → main agent reviews
        │
        ▼
 Phase 4: Review & Correction
@@ -80,12 +87,13 @@ Phase 5: URL Validation
        │
        ▼
 Phase 6: Final Output
-  Generate internal version + customer-facing version
+  Generate the customer-facing version from the internal one
+  (scripts/make_customer_version.py)
 ```
 
 ## Multi-Agent Architecture
 
-During Phase 3 (Research & Drafting), the skill uses parallel agents to search multiple data sources simultaneously. Each question group triggers a fan-out of independent research agents, whose findings are then synthesized by the main agent.
+During Phase 3 (Research & Drafting), the skill fans out research agents for all question groups at once, one per data source, and each agent writes its findings to disk. The main agent drafts the first group for calibration. After the user confirms the style, drafting agents write the remaining groups in parallel, using the calibrated answers as a template, and the main agent reviews each draft.
 
 ```
               ┌───────────────────────────────┐
@@ -94,30 +102,37 @@ During Phase 3 (Research & Drafting), the skill uses parallel agents to search m
               └───────────────┬───────────────┘
                               │
               ┌───────────────┴───────────────┐
-              │   Fan-out per question group  │
+              │  Research fan-out (all groups)│
               └───────────────┬───────────────┘
                               │
-     ┌─────────┬─────────┬────┴────┬─────────┐
-     │         │         │         │         │
-     ▼         ▼         ▼         ▼         ▼
- ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐
- │ RHOAI │ │ RHAII │ │Pred AI│ │ GenAI │ │  Web  │
- │ Docs  │ │ Docs  │ │  Lab  │ │ Labs  │ │Search │
- │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │
- └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘
-     │         │         │         │         │
-     └─────────┴─────────┴────┬────┴─────────┘
+     ┌─────────┬─────────┬────┴────┬─────────┬─────────┐
+     │         │         │         │         │         │
+     ▼         ▼         ▼         ▼         ▼         ▼
+ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐
+ │ RHOAI │ │ RHAII │ │Source │ │Pred AI│ │ GenAI │ │  Web  │
+ │ Docs  │ │ Docs  │ │ Code  │ │  Lab  │ │ Labs  │ │Search │
+ │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │ │ Agent │
+ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘
+     │         │         │         │         │         │
+     └─────────┴─────────┴────┬────┴─────────┴─────────┘
                               │
                               ▼
                   ┌───────────────────────┐
-                  │  Synthesize findings  │
-                  │  into draft answers   │
+                  │  Findings saved to    │
+                  │  disk (_research/)    │
                   └───────────┬───────────┘
                               │
                               ▼
                   ┌───────────────────────┐
-                  │  User reviews &       │
-                  │  confirms answers     │
+                  │  Group 1 drafted;     │
+                  │  user calibrates      │
+                  └───────────┬───────────┘
+                              │
+                              ▼
+                  ┌───────────────────────┐
+                  │  Drafting agents for  │
+                  │  remaining groups;    │
+                  │  main agent reviews   │
                   └───────────┬───────────┘
                               │
                               ▼
@@ -139,7 +154,8 @@ Phase 4 adds one more agent:
 
 **Notes:**
 - Only agents for the user's selected target products are spawned. For example, if only RHAII is selected, no RHOAI or Lab research agents are created.
-- The Lab agents (Predictive AI Lab, GenAI Labs) are RHOAI-specific. They are only spawned when RHOAI is a target product. The GenAI Labs agent covers both GenAI lab repos: `genAI-lab-instructions` and `fed-aura-capital-rhai-workshop`.
+- The Lab agents (Predictive AI Lab, GenAI Labs) are RHOAI-specific. They are only spawned when RHOAI is a target product, and each one covers the whole question set rather than one group. The GenAI Labs agent covers both GenAI lab repos: `genAI-lab-instructions` and `fed-aura-capital-rhai-workshop`.
+- The Source Code agent is only spawned when questions need implementation detail that the docs don't cover. It reads the public downstream source at the release branch for the target version.
 
 ## Learn More
 
@@ -195,6 +211,6 @@ All URLs in the document are extracted and tested. Broken links are detected and
 
 ### Phase 6: Final Output
 
-The skill generates two output files: an internal version (with local file references and a Note on uncertain points for each answer) and a customer-facing version (clean, with no internal paths or Notes).
+The skill generates two output files: an internal version (with local file references and a Note on uncertain points for each answer) and a customer-facing version (clean, with no internal paths or Notes), generated by `scripts/make_customer_version.py`.
 
 ![Workflow complete — summary of what was done](example/phase6.png)

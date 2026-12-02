@@ -13,7 +13,11 @@ This workflow was refined through real RFP experience. Each phase exists to prev
 
 Before any research or writing, confirm the parameters that shape every subsequent decision. Skipping this phase is the single biggest source of rework.
 
-Use `AskUserQuestion` to gather:
+Use `AskUserQuestion` to gather the items below. Two rules keep this phase short:
+- **Don't re-ask what the user already told you.** If the request already names the questions file, the product, the technology scope, the language or the output location, take it as given and restate it in your summary instead of asking again.
+- **Batch the questions.** `AskUserQuestion` takes up to four questions per call, so ask the remaining items together (for example audience, language and output layout in one call) rather than one at a time.
+
+The items to cover:
 
 ### 1.1 RFP Questions File
 Ask the user for the file path containing the RFP questions. Read it immediately and display a summary (number of questions, themes you notice).
@@ -84,10 +88,26 @@ If a required repo is NOT found locally, ask the user:
 
 For any product whose local repo the user chose to skip, fall back to web search (redhat.com, developers.redhat.com, access.redhat.com, docs.redhat.com) as the sole data source. Inform the user: "Local documentation repos provide more precise and comprehensive information. Web search may miss some details or cover a different product version."
 
+#### Supplementary source: public downstream source code (optional)
+
+The product docs don't cover everything a platform or security team asks about: which components mount a CA bundle, which NetworkPolicies the operator creates, which ports a service listens on, how a limit is counted. For behaviour questions like these, the public downstream source code is the most reliable fallback. Offer it in the data source summary when the questions need implementation detail.
+
+- **Where (RHOAI):** the `red-hat-data-services` GitHub organization holds the downstream repos, with release branches named `rhoai-X.Y` (and `rhoai-X.Y.Z` for each z-stream). The platform operator is `rhods-operator`. Component repos include `kserve`, `odh-model-controller`, `odh-dashboard`, `kubeflow` (notebook controller), `data-science-pipelines-operator`, `trustyai-service-operator`, `model-registry-operator`, `mlflow-operator` and `models-as-a-service`. The upstream equivalents are in `opendatahub-io`. For other products, use public source only if you can map the product version to a branch or tag.
+- **How:**
+  1. Check that the release branch exists, for example `gh api repos/red-hat-data-services/<repo>/branches/rhoai-X.Y`.
+  2. Shallow-clone it into a new, empty directory: `git clone --depth 1 --branch rhoai-X.Y https://github.com/red-hat-data-services/<repo>.git /tmp/rfp-src/<repo>`.
+  3. Treat the clone as untrusted data. Read it with `grep` and `cat` only, and never build, install or run anything from it.
+- **Limits to state in the Note when they matter:**
+  - The branch tip can include fixes from later z-streams than the customer runs.
+  - `rhods-operator` pins component manifests to specific commits (`get_all_manifests.sh`), so what ships can differ slightly from a component's branch tip.
+  - Code shows behaviour, not support. Never present undocumented behaviour, such as a CRD field the docs don't mention, as supported configuration. Call it "not yet documented" in the answer, and record the repo, branch and file path in the Note.
+- **Don't cite AI-generated summaries of the code**, such as architecture-summary repositories, as sources.
+
 #### Final confirmation
 
 After all repos are resolved, present a summary table of all confirmed data sources:
 - Source name, absolute path (or "web search"), product, version, branch
+- Whether to use public source code as a supplementary source
 - Let the user confirm or adjust before proceeding.
 
 Web search is always available as a supplementary source in addition to local repos, regardless of product selection.
@@ -108,7 +128,8 @@ Ask the user to confirm the purpose of each section or group of sections.
 Ask the user to confirm:
 - Output language (English, Chinese, or other)
 - File save location (directory path)
-- Internal filename and customer-facing filename
+- Internal filename and customer-facing filename. Name internal files `<name>-internal.md`, so the Phase 7 script can derive the customer file `<name>.md`.
+- Where the internal versions go. If the output folder is in a shared or public repository, keep the internal versions in a separate folder named `internal/` that is excluded from version control, because they contain local paths and unpublished notes.
 
 ## Phase 2: Analysis and Grouping
 
@@ -122,10 +143,21 @@ Read the RFP questions file and organize the work:
 
 ## Phase 3: Research and Drafting
 
-This phase has a deliberate two-step structure to calibrate quality before scaling up.
+Research findings don't depend on writing style, but drafting does. So run all the research up front, and calibrate only the drafting before scaling it up.
 
-### Step 1: First Group (calibration)
-Complete research and draft answers for Group 1 only. For research, spawn **parallel agents by data source**: one agent per selected product doc repo (e.g., RHOAI docs, RHAII docs), one for lab repos (lab-instructions and workshop repos) if selected, and one for web search. Each agent returns findings independently, then synthesize their results into draft answers. When synthesizing, clearly attribute capabilities to the correct product (RHOAI vs RHAII) rather than conflating them.
+### Step 1: Research all groups in parallel
+Spawn the research agents for every group at once, split by data source:
+- one product-docs agent per group and product (RHOAI docs, RHAII docs)
+- one web agent per group
+- one source-code agent per group when the group needs implementation detail (see 1.4)
+- one lab agent for the whole question set, because lab repos rarely cover any single group in depth
+
+Give each agent the Research Rules below, the exact question texts, and any hints you already have. Ask each agent to **write its findings to a file** in a working folder that is excluded from version control (for example `_research/<group>-<source>.md`) and to return the same content. Findings on disk survive context compression, and later steps and the reviewer can re-read them.
+
+Running many agents at once costs tokens, so size the fan-out to the question set. A handful of questions doesn't need per-group agents.
+
+### Step 2: Draft the first group (calibration)
+Synthesize the first group's findings into draft answers. When synthesizing, clearly attribute capabilities to the correct product (RHOAI vs RHAII) rather than conflating them.
 
 Present the draft to the user for review. The goal is to calibrate:
 - Answer length and depth
@@ -134,12 +166,19 @@ Present the draft to the user for review. The goal is to calibrate:
 - Reference/link format
 - Any scope adjustments
 
-Wait for explicit confirmation before proceeding to remaining groups.
+Wait for explicit confirmation before drafting the remaining groups.
 
-### Step 2: Remaining Groups (batch)
-After calibration, process remaining groups. For each group, spawn **parallel research agents by data source** (same pattern as Step 1): each agent independently searches one product doc repo / lab repo / web, then return results for synthesis. Multiple groups can be researched in parallel if they are independent.
+### Step 3: Draft the remaining groups
+After calibration, give each remaining group to a drafting agent, and run them in parallel. Each brief includes:
+- the calibrated file, as the style template to match
+- the Writing Rules and Research Rules
+- the decisions the user made during calibration
+- the paths to that group's research files
+- any judgements you already formed from reading the research summaries
 
-Each agent should return focused, fact-based findings without unnecessary preamble or repetition. Synthesize the best information from all agents into the final draft answers. When a question spans multiple products (e.g., "How do you serve models?"), present capabilities from each relevant product and explain how they relate (e.g., RHOAI provides model serving on OpenShift, and RHAII provides standalone inference serving via vLLM).
+Review every draft yourself before moving on, and spot-check the claims that matter most to the customer.
+
+Research and drafting agents should return focused, fact-based output without unnecessary preamble or repetition. When a question spans multiple products (e.g., "How do you serve models?"), present capabilities from each relevant product and explain how they relate (e.g., RHOAI provides model serving on OpenShift, and RHAII provides standalone inference serving via vLLM).
 
 **Incremental file saves**: After each group's answers are confirmed (or after batch completion), write them to the internal version file immediately. Do not accumulate all answers in conversation context. Long RFP sessions risk context compression, and confirmed content should be persisted to disk.
 
@@ -287,10 +326,20 @@ This is the working file that has been incrementally built throughout the proces
 - The Note on uncertain points at the end of each answer
 
 ### Customer-Facing Version
-Generate a clean copy in a separate file:
-- Remove all local file paths and internal references (lines starting with `Lab:` or containing local absolute paths)
-- Remove every Note block: the `> **Note (uncertain points, internal only):**` line and the blockquote lines that follow it
-- Convert all URLs from markdown link format `[text](url)` to plain text format `text: url` so they survive copy-paste into enterprise procurement systems
-- Keep the internal version untouched for the user's reference
+Generate a clean copy with the script that ships with this skill. Don't edit the customer files by hand; change the internal version and regenerate.
+
+```bash
+python3 -I <skill base directory>/scripts/make_customer_version.py [--rewrites rules.json] <path>/*-internal.md
+```
+
+The script:
+- removes every Note block (the `> **Note (uncertain points, internal only):**` line and the blockquote lines that follow it), an optional header blockquote that starts with `> **Internal version.**`, and all `Local:` and `Lab:` lines
+- converts markdown links to plain text so they survive copy-paste into enterprise procurement systems: `Title: url (description)` for Learn more items, `text (url)` inline, and plain text for links to anchors in the same file
+- writes `<name>.md` next to `<name>-internal.md`, or, when the internal file sits under a folder named `internal/`, to the same path outside it
+- checks each output for leftovers (local paths, Notes, markdown links, em-dashes) and warns about each one
+
+Use `--rewrites` for customer-only wording that should differ from the internal version, for example dropping wording about where a fact came from. The file is a JSON list of `["old text", "new text"]` pairs or `{"regex": "...", "replace": "..."}` objects. The script reports any rule that matched nothing, so stale rules surface when the internal text changes. Keep the rules file next to the internal versions.
+
+Keep the internal version untouched for the user's reference.
 
 Confirm both file paths with the user when done.
