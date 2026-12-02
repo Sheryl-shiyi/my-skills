@@ -40,11 +40,11 @@ Based on the target product selection from 1.2, discover and configure data sour
 
 **Product-to-repo mapping:**
 
-| Target Product | Repo Directory Name | Version Attribute File |
-|---|---|---|
-| RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) |
-| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) |
-| RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) |
+| Target Product | Repo Directory Name | Version Attribute File | Branch with the published docs |
+|---|---|---|---|
+| RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) | `stage-X.Y` for version X.Y |
+| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) | Check `git branch -r` for the branch that matches the target version |
+| RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) | Check `git branch -r` for the branch that matches the target version |
 
 When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
 - `predictiveAI-lab-instructions` (hands-on lab for predictive AI / MLOps workflows)
@@ -57,10 +57,24 @@ For each repo directory name needed (determined by 1.2), run a global search on 
 
 If a repo is found:
 1. Print the absolute path and ask the user to confirm it is the correct repo (there may be multiple copies; let the user pick).
-2. Read the version attribute file and print the current version.
-3. Remind the user: "This repo is on version X.Y. You may want to run `git pull` to get the latest updates before we start. Would you like to update now?"
+2. Confirm which product version the customer targets. Ask, or take it from the questions file.
+3. Offer to update the repo first: "Would you like me to run `git fetch` and `git pull` so the branches are current?"
+4. Pick the branch that holds the **published** docs for that version (see *Release branch* below), and print its version attribute and last commit date.
 
 If multiple matches are found for the same repo name, list all paths and let the user choose which one to use.
+
+#### Release branch
+
+The checked-out branch is often not the published version. In `openshift-ai-documentation`, the published docs for version X.Y live on `stage-X.Y`. `main` can already contain the next release's early-access content while `:vernum:` still reads X.Y, so the version attribute alone doesn't tell you which release you are reading.
+
+1. List the remote branches (`git branch -r`) and find the one for the target version. For RHOAI, that is `origin/stage-X.Y`. For other repos, look for the branch whose name matches the version, and ask the user if it isn't clear.
+2. Read that branch without touching the user's checkout, by adding a worktree next to the repo:
+   ```bash
+   git -C <repo> worktree add --track -b stage-X.Y ../<repo>-stage-X.Y origin/stage-X.Y
+   ```
+   If the worktree already exists, update it with `git -C <worktree> pull` instead.
+3. Point every research agent at the worktree. Use `main` only as a roadmap signal, and label anything found only there as pre-release (for example "3.6 EA only"). Never present it as current behaviour.
+4. Tell the user which branch you are using and why, especially when it differs from their checkout.
 
 #### Tier 2: User-provided path
 
@@ -75,7 +89,7 @@ For any product whose local repo the user chose to skip, fall back to web search
 #### Final confirmation
 
 After all repos are resolved, present a summary table of all confirmed data sources:
-- Source name, absolute path (or "web search"), product, version
+- Source name, absolute path (or "web search"), product, version, branch
 - Let the user confirm or adjust before proceeding.
 
 Web search is always available as a supplementary source in addition to local repos, regardless of product selection.
@@ -131,6 +145,17 @@ Each agent should return focused, fact-based findings without unnecessary preamb
 
 **Incremental file saves**: After each group's answers are confirmed (or after batch completion), write them to the internal version file immediately. Do not accumulate all answers in conversation context. Long RFP sessions risk context compression, and confirmed content should be persisted to disk.
 
+### Research Rules (include these in every research agent's prompt)
+
+- **Use the release branch** chosen in Phase 1.4, and label anything found only on `main` as pre-release.
+- **Cite only published content.** The docs repos contain material that is not on docs.redhat.com. A file counts as published only if all of these hold:
+  - It is reachable through the include chain from a book's `master.adoc` (for RHOAI, `self-managed-*/master.adoc`). Files that nothing includes, and topic maps under `maps/`, are not published.
+  - Neither the include line nor the text you cite is inside a `////` comment block or commented out with `//`. Release notes often keep older known issues in comment blocks.
+  - For release notes, especially Early Access notes, the item still appears on the live docs.redhat.com page. Early Access books are replaced when a newer build ships, so an item that is in the repo can be gone from the published page.
+
+  Unpublished material can help you understand a feature, but don't state it as a product fact or link to it. Record it in the answer's Note instead.
+- **Jira IDs**: cite a known issue's Jira ID only if it appears in the published release notes, and link it to its release-notes anchor.
+
 ### Writing Rules (apply to all answers)
 
 These rules reflect lessons learned from real RFP feedback:
@@ -148,6 +173,7 @@ These rules reflect lessons learned from real RFP feedback:
   - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
   - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Phase 3; do not discard useful references during synthesis.
 - **Feature maturity**: When mentioning features, note maturity level (GA, Technology Preview, Developer Preview) where relevant. This sets honest expectations.
+- **Note on uncertain points**: End every answer in the internal version with a blockquote that starts with `> **Note (uncertain points, internal only):**`. List everything a reviewer should double-check: behaviour the published docs don't cover, contradictions between doc pages, inferences, workarounds nobody has tested, findings that come only from pre-release content, and version-specific details. Write "None." if there is nothing to flag. The Note is for the user, and it is removed from the customer-facing version.
 - **Cross-product coherence**: When multiple products are relevant to a question, explain how they complement each other in the Red Hat AI portfolio rather than listing them as disconnected options. For example: "RHEL AI enables model customization via InstructLab, RHOAI provides the platform for deploying and managing those models on OpenShift, and RHAII offers standalone high-performance inference serving."
 
 ## Phase 4: Review and Correction
@@ -170,6 +196,7 @@ Spawn a reviewer agent with the confirmed persona. The reviewer reads the comple
 - **Scope leakage**: Any features from the wrong technology domain?
 - **Terminology**: Is domain-specific terminology used correctly?
 - **Completeness**: Are there obvious capabilities missing for a given question?
+- **Uncertainty flagged**: Is every claim that no published source confirms either reworded or listed in that answer's Note? Is anything stated as fact that comes from unpublished or pre-release content?
 
 Apply corrections based on reviewer findings and user feedback.
 
@@ -181,7 +208,7 @@ When "Learn more:" sections reference local adoc files, also construct and inclu
 
 **Base URL**: `https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/{vernum}/html/{book_slug}/{section_path}`
 
-**Find the version**: Read `:vernum:` from `_artifacts/document-attributes-global.adoc`.
+**Find the version**: Read `:vernum:` from `_artifacts/document-attributes-global.adoc` on the release branch you chose in Phase 1.4.
 
 **Find the book**: An adoc file in `assemblies/` or `modules/` is included by a `master.adoc` in a `self-managed-*` directory. To find which book:
 ```bash
@@ -260,10 +287,12 @@ This is the working file that has been incrementally built throughout the proces
 - Full answers with all references
 - Local file paths for the user's verification
 - Lab/tutorial references for internal context
+- The Note on uncertain points at the end of each answer
 
 ### Customer-Facing Version
 Generate a clean copy in a separate file:
 - Remove all local file paths and internal references (lines starting with `Lab:` or containing local absolute paths)
+- Remove every Note block: the `> **Note (uncertain points, internal only):**` line and the blockquote lines that follow it
 - Convert all URLs from markdown link format `[text](url)` to plain text format `text: url` so they survive copy-paste into enterprise procurement systems
 - Keep the internal version untouched for the user's reference
 

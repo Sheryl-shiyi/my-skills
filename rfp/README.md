@@ -33,6 +33,10 @@ For the best results, clone the official Red Hat documentation repos to your loc
 - **RHEL AI** questions use: `rhel-ai`
 - **RHAII** questions use: `vllm-documentation`
 
+### Release Branches
+
+The checked-out branch is often not the published version. For `openshift-ai-documentation`, the published docs for version X.Y live on `stage-X.Y`, while `main` may already hold the next release's early-access content. The skill finds the branch for the customer's target version and reads it through a `git worktree`, so your own checkout is not touched. It cites only content that is actually published on docs.redhat.com.
+
 ### Without Local Repos
 
 This skill still works without any local repos. If the documentation repos are not found on your machine, the skill falls back to web search (redhat.com, access.redhat.com, docs.redhat.com) as the data source. However, local repos provide more precise and comprehensive coverage than web search alone.
@@ -52,7 +56,8 @@ Phase 1: Scope Confirmation
   Confirm tech scope: Predictive AI / GenAI / Both
        │
        ▼
-  Auto-discover local doc repos (or fall back to web search)
+  Auto-discover local doc repos and pick the release branch
+  for the target version (or fall back to web search)
        │
        ▼
   Confirm audience, section types, output config
@@ -193,6 +198,6 @@ All URLs in the document are extracted and tested. Broken links are detected and
 
 ### Phase 6: Final Output
 
-The skill generates two output files: an internal version (with local file references) and a customer-facing version (clean, no internal paths).
+The skill generates two output files: an internal version (with local file references and a Note on uncertain points for each answer) and a customer-facing version (clean, with no internal paths or Notes).
 
 ![Workflow complete — summary of what was done](example/phase6.png)
