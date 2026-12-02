@@ -1,6 +1,6 @@
 ---
 name: rhai-lookup
-description: "Look up and answer individual questions about the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI), RHAII (Red Hat AI Inference), and RHEL AI (Red Hat Enterprise Linux AI). Uses local documentation repos and web research to provide well-sourced answers with local file references. Use this skill when the user asks a single product question, wants to look up a specific feature or capability, or needs a quick fact-check about Red Hat AI products. Trigger on: 'look up', 'how does RHOAI do X', 'what is RHAII', 'does RHEL AI support X', 'RHOAI查询', 'RHEL AI功能', '查一下'."
+description: "Look up and answer individual questions about the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Uses local documentation repos and web research to provide well-sourced answers with local file references. Use this skill when the user asks a single product question, wants to look up a specific feature or capability, or needs a quick fact-check about Red Hat AI products. Trigger on: 'look up', 'how does RHOAI do X', 'what is RHAII', 'does RHAII support X', 'RHOAI查询', 'RHAII功能', '查一下'."
 ---
 
 # Red Hat AI Lookup
@@ -15,7 +15,6 @@ Ask the user which Red Hat AI product(s) the question is about.
 
 Options (multi-select):
 - **RHOAI (Red Hat OpenShift AI)**: Full AI/ML platform on OpenShift: workbenches, model serving, pipelines, distributed workloads, model registry, model catalog, AI safety, monitoring.
-- **RHEL AI (Red Hat Enterprise Linux AI)**: InstructLab-based model customization (synthetic data generation, training, fine-tuning) on bare-metal RHEL.
 - **RHAII (Red Hat AI Inference)**: Standalone vLLM-based inference server: model deployment, speculative decoding, tool calling, LLM compression, certified containers.
 
 If the user's question clearly implies a specific product (e.g., "How do I create a workbench in RHOAI?"), skip the selection and confirm the product inline.
@@ -29,7 +28,6 @@ Based on the target product, discover local documentation repos using a three-ti
 | Target Product | Repo Directory Name | Version Attribute File | Branch with the published docs |
 |---|---|---|---|
 | RHOAI | `openshift-ai-documentation` | `_artifacts/document-attributes-global.adoc` (`:vernum:`) | `stage-X.Y` for version X.Y |
-| RHEL AI | `rhel-ai` | `_attributes/attributes.adoc` (`:product-version:`, `:rhelai-version:`) | Check `git branch -r` for the branch that matches the target version |
 | RHAII | `vllm-documentation` | `_attributes/attributes.adoc` (`:product-version:`, `:rhaiis-version:`) | Check `git branch -r` for the branch that matches the target version |
 
 When RHOAI is a target product, also search for these RHOAI-specific supplementary repos:
@@ -65,7 +63,7 @@ The checked-out branch is often not the published version. In `openshift-ai-docu
 #### Tier 2: User-provided path
 
 If a repo is NOT found locally, ask the user:
-- **Provide a path**: "I couldn't find `rhel-ai` on your machine. Do you have it cloned somewhere?"
+- **Provide a path**: "I couldn't find `vllm-documentation` on your machine. Do you have it cloned somewhere?"
 - **Skip**: "Skip this repo and rely on web search instead."
 
 #### Tier 3: Web-only fallback
@@ -115,7 +113,7 @@ Learn more:
 
 ### Writing Rules
 
-- **Product attribution**: Be clear about which product provides a capability. Use full names on first mention (Red Hat OpenShift AI, Red Hat AI Inference, Red Hat Enterprise Linux AI) and abbreviations thereafter (RHOAI, RHAII, RHEL AI).
+- **Product attribution**: Be clear about which product provides a capability. Use full names on first mention (Red Hat OpenShift AI, Red Hat AI Inference) and abbreviations thereafter (RHOAI, RHAII).
 - **Confident but precise language**: Say "supports" when documentation confirms it. Do not overstate or understate.
 - **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead.
 - **Feature maturity**: Note maturity level (GA, Technology Preview, Developer Preview) where relevant.
@@ -186,10 +184,9 @@ Example for a nested section (anchor):
 **Derive the section path for modules:**
 Modules are always anchors. Find the parent assembly that includes the module, then construct the URL as `book_slug/parent_chapter_id#module_id`.
 
-### 4.2 RHEL AI (rhel-ai) and RHAII (vllm-documentation)
+### 4.2 RHAII (vllm-documentation)
 
 Apply the same pattern. Key differences:
-- **RHEL AI base**: `https://docs.redhat.com/en/documentation/red_hat_enterprise_linux_ai/{version}/html/{book_slug}/{section_path}`
 - **RHAII base**: `https://docs.redhat.com/en/documentation/red_hat_ai_inference/{version}/html/{book_slug}/{section_path}`
 - Read versions from `_attributes/attributes.adoc` (`:product-version:` or product-specific version attributes).
 - Find the book by searching `master.adoc` files in the repo root directories (the directory naming convention may differ from RHOAI).
