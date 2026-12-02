@@ -32,6 +32,10 @@ For the best results, clone the official Red Hat documentation repos to your loc
 
 The checked-out branch is often not the published version. For `openshift-ai-documentation`, the published docs for version X.Y live on `stage-X.Y`, while `main` may already hold the next release's early-access content. The skill finds the branch for the version you ask about and reads it through a `git worktree`, so your own checkout is not touched. It cites only content that is actually published on docs.redhat.com.
 
+### Public Source Code (Optional)
+
+For behaviour that the docs don't cover, such as which components mount a CA bundle or which NetworkPolicies the operator creates, the skill can read the public downstream source (`red-hat-data-services` on GitHub, release branches `rhoai-X.Y`). It needs the GitHub CLI (`gh`). It reuses your own clone of a repo if you have one, and otherwise keeps a shallow clone per version in `~/.cache/rfp-src/` that later sessions reuse. It only reads the code.
+
 ### Without Local Repos
 
 This skill still works without any local repos, falling back to web search (redhat.com, access.redhat.com, docs.redhat.com). However, local repos provide more precise coverage and enable local file references in answers.
