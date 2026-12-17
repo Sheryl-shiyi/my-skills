@@ -1,6 +1,6 @@
 # RHAI RFx Skill (RFP and RFI)
 
-A Claude Code skill for answering RFP (Request for Proposal) and RFI (Request for Information) questions about the Red Hat AI product portfolio. Invoke it with `/rhai-rfx`.
+A Claude Code skill for answering RFP (Request for Proposal) and RFI (Request for Information) questions about the Red Hat AI product portfolio. Invoke it with `/rhai-rfx-35`. It covers RHOAI 3.5 and earlier and RHAII; for RHOAI 3.6 and later use `/rhai-rfx-36plus`.
 
 ## Supported Products
 

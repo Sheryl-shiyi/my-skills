@@ -1,4 +1,6 @@
-# RHAI Lookup Skill
+# RHAI Lookup Skill (RHOAI 3.5 and earlier, RHAII)
+
+Invoke it with `/rhai-lookup-35`. For RHOAI 3.6 and later, use `/rhai-lookup-36plus`: the 3.6+ docs are authored in AEM and are not in the local git repo this skill reads.
 
 A lightweight Claude Code skill for answering individual questions about Red Hat AI products. Quick single-question lookups with full local file references.
 
@@ -44,7 +46,7 @@ This skill still works without any local repos, falling back to web search (redh
 
 ## RHAI Lookup vs RHAI RFx Skill
 
-For batch RFP, RFI or questionnaire responses, see the [RHAI RFx skill](https://github.com/Sheryl-shiyi/my-skills/tree/main/rhai-rfx).
+For batch RFP, RFI or questionnaire responses, see the [RHAI RFx skill](https://github.com/Sheryl-shiyi/my-skills/tree/main/rhai-rfx-35).
 
 | | RHAI Lookup | RHAI RFx |
 |---|---|---|

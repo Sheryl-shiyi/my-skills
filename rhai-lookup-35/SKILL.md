@@ -1,9 +1,11 @@
 ---
-name: rhai-lookup
-description: "Look up and answer individual questions about the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Uses local documentation repos and web research to provide well-sourced answers with local file references. Use this skill when the user asks a single product question, wants to look up a specific feature or capability, or needs a quick fact-check about Red Hat AI products. Trigger on: 'look up', 'how does RHOAI do X', 'what is RHAII', 'does RHAII support X', 'RHOAI查询', 'RHAII功能', '查一下'."
+name: rhai-lookup-35
+description: "Look up and answer individual questions about the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Uses local documentation repos and web research to provide well-sourced answers with local file references. Use this skill when the user asks a single product question, wants to look up a specific feature or capability, or needs a quick fact-check about Red Hat AI products. Trigger on: 'look up', 'how does RHOAI do X', 'what is RHAII', 'does RHAII support X', 'RHOAI查询', 'RHAII功能', '查一下'. IMPORTANT scope: for Red Hat OpenShift AI (RHOAI) 3.5 and earlier, and for RHAII. For RHOAI 3.6 and later use rhai-lookup-36plus instead (the 3.6+ docs are not in the local git repo)."
 ---
 
-# Red Hat AI Lookup
+# Red Hat AI Lookup (RHOAI 3.5 and earlier, RHAII)
+
+> **Scope:** this skill reads the local AsciiDoc git repo, which stops at RHOAI 3.5. If the question is about RHOAI 3.6 or later, stop and tell the user to use `/rhai-lookup-36plus`.
 
 A lightweight skill for answering individual questions about Red Hat AI products. Optimized for quick, single-question lookups with full source references including local file paths for the user's own use.
 
@@ -44,7 +46,7 @@ find ~ -maxdepth 6 \( -path "$HOME/Library" -o -name node_modules -o -name .Tras
 
 If a repo is found:
 1. Print the absolute path and ask the user to confirm it is the correct repo.
-2. Identify the product version the question is about. Take it from the question if it is stated; otherwise ask, or default to the latest published version and say so.
+2. Identify the product version the question is about. Take it from the question if it is stated; otherwise ask. Do not default to the latest version: if the answer is RHOAI 3.6 or later, stop and tell the user to use `/rhai-lookup-36plus`.
 3. Offer to update the repo first: "Would you like me to run `git fetch` and `git pull` so the branches are current?" If the repo sits in a folder with an update script, such as `pull-all.sh`, offer to run that instead; it can update every repo and worktree in one go. The docs repos are on Red Hat's internal GitLab: if the update fails because GitLab can't be reached, ask the user to connect to the VPN, and don't continue silently with stale content.
 4. Pick the branch that holds the **published** docs for that version (see *Release branch* below), and print its version attribute and last commit date.
 

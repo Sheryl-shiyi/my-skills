@@ -1,6 +1,6 @@
 ---
-name: rhai-rfx
-description: "Answer RFP (Request for Proposal) and RFI (Request for Information) questions using local documentation repos and web research for the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Use this skill whenever the user wants to respond to RFP questions, answer supplier capability questionnaires, prepare POC requirement responses, or create technical response documents for customer-facing proposals. Trigger on any language: English (RFP, RFI, RFx, request for information, proposal response, vendor assessment, due diligence questions), Chinese (技术问卷, 供应商能力评估, 回答RFP, 回答RFI, 信息征询, 提案回复), or others. Also trigger when the user asks to answer a set of product capability questions from a file, or mentions preparing answers for a customer evaluation."
+name: rhai-rfx-35
+description: "Answer RFP (Request for Proposal) and RFI (Request for Information) questions using local documentation repos and web research for the Red Hat AI product portfolio: RHOAI (Red Hat OpenShift AI) and RHAII (Red Hat AI Inference). Use this skill whenever the user wants to respond to RFP questions, answer supplier capability questionnaires, prepare POC requirement responses, or create technical response documents for customer-facing proposals. Trigger on any language: English (RFP, RFI, RFx, request for information, proposal response, vendor assessment, due diligence questions), Chinese (技术问卷, 供应商能力评估, 回答RFP, 回答RFI, 信息征询, 提案回复), or others. Also trigger when the user asks to answer a set of product capability questions from a file, or mentions preparing answers for a customer evaluation. IMPORTANT scope: for Red Hat OpenShift AI (RHOAI) 3.5 and earlier, and for RHAII. For RHOAI 3.6 and later use rhai-rfx-36plus instead (the 3.6+ docs are not in the local git repo)."
 ---
 
 # RFP and RFI Response Workflow
@@ -62,7 +62,7 @@ find ~ -maxdepth 6 \( -path "$HOME/Library" -o -name node_modules -o -name .Tras
 
 If a repo is found:
 1. Print the absolute path and ask the user to confirm it is the correct repo (there may be multiple copies; let the user pick).
-2. Confirm which product version the customer targets. Ask, or take it from the questions file.
+2. Confirm which product version the customer targets. Ask, or take it from the questions file. If the version is RHOAI 3.6 or later, stop and tell the user to use `/rhai-rfx-36plus` (this skill cannot read the 3.6+ docs).
 3. Offer to update the repo first: "Would you like me to run `git fetch` and `git pull` so the branches are current?" If the repo sits in a folder with an update script, such as `pull-all.sh`, offer to run that instead; it can update every repo and worktree in one go. The docs repos are on Red Hat's internal GitLab: if the update fails because GitLab can't be reached, ask the user to connect to the VPN, and don't continue silently with stale content.
 4. Pick the branch that holds the **published** docs for that version (see *Release branch* below), and print its version attribute and last commit date.
 
