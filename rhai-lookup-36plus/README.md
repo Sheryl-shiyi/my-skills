@@ -4,7 +4,7 @@ A Claude Code skill for answering single questions about Red Hat OpenShift AI (R
 
 ## Why a separate skill
 
-The 3.6+ docs are authored in Adobe AEM Guides (DITA) and are not in the local `openshift-ai-documentation` git repo (no `stage-3.6` branch). This skill reads the published docs through the `red-hat-documentation` MCP server instead, so every answer links to public docs.redhat.com pages.
+The 3.6+ docs are not in the local `openshift-ai-documentation` git repo (no `stage-3.6` branch). This skill reads the published docs through the `red-hat-documentation` MCP server instead, so every answer links to public docs.redhat.com pages.
 
 ## Setup
 

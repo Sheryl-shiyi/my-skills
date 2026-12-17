@@ -1,6 +1,6 @@
 # RHAI Lookup Skill (RHOAI 3.5 and earlier, RHAII)
 
-Invoke it with `/rhai-lookup-35`. For RHOAI 3.6 and later, use `/rhai-lookup-36plus`: the 3.6+ docs are authored in AEM and are not in the local git repo this skill reads.
+Invoke it with `/rhai-lookup-35`. For RHOAI 3.6 and later, use `/rhai-lookup-36plus`: the 3.6+ docs are not in the local git repo this skill reads.
 
 A lightweight Claude Code skill for answering individual questions about Red Hat AI products. Quick single-question lookups with full local file references.
 

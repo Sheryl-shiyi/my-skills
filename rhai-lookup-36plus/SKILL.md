@@ -5,7 +5,7 @@ description: "Look up and answer individual questions about Red Hat OpenShift AI
 
 # Red Hat AI Lookup (RHOAI 3.6 and later)
 
-Answers single questions about Red Hat OpenShift AI 3.6 and later. The 3.6+ docs are authored in Adobe AEM and are not in the local git repo, so this skill reads the **published** docs through the `red-hat-documentation` MCP server. Every answer ends with public links.
+Answers single questions about Red Hat OpenShift AI 3.6 and later. The 3.6+ docs are not in the local git repo, so this skill reads the **published** docs through the `red-hat-documentation` MCP server. Every answer ends with public links.
 
 ## Step 1: Version and scope
 
