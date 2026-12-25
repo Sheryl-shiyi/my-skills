@@ -43,9 +43,9 @@ The primary source is the Docs MCP. Supplementary sources are optional.
 #### Docs MCP check
 
 1. The MCP tools are deferred. Load them with ToolSearch, query `select:mcp__red-hat-documentation__redhat_docs_search,mcp__red-hat-documentation__redhat_docs_fetch`.
-2. Run one narrow search that names a feature and the version, for example `OpenShift AI <version> model registry`. (A release notes search returns very long abstracts.)
-3. If it returns an authentication or connection error, say: "The Docs MCP is not signed in. Run `/mcp`, sign in to red-hat-documentation, then tell me to continue." Do not switch source silently. If the user wants to continue without it, use web search (docs.redhat.com, access.redhat.com, redhat.com/en/blog, developers.redhat.com) and label every answer "not checked against the Docs MCP" in its Note.
-4. Re-check at the start of each later phase that calls the MCP, because a long session can outlive the sign-in. Handle an error the same way.
+2. Run one search that names a feature and the version, for example `OpenShift AI <version> model registry`. One is enough: every search returns long abstracts.
+3. If it returns an authentication or connection error, say: "The Docs MCP is not signed in. Run `/mcp`, sign in to red-hat-documentation, then tell me to continue." Do not switch source silently. If the user wants to continue without it, use web search (docs.redhat.com, access.redhat.com, redhat.com/en/blog, developers.redhat.com) and label every answer "not checked against the Docs MCP" in its Note. Warn the user that this fallback is weak: WebFetch gets HTTP 403 on docs.redhat.com, so docs facts then come only from search-result snippets.
+4. A long session can outlive the sign-in. Research agents stop and report on an authentication error (see the Research Rules). If one does, ask the user to sign in again, then rerun that agent.
 
 #### Optional supplementary sources
 
@@ -111,18 +111,21 @@ Read the questions file and organize the work:
 Research findings don't depend on writing style, but drafting does. So run all the research up front, and calibrate only the drafting before scaling it up.
 
 ### Step 1: Research all groups in parallel
-Spawn the research agents for every group at once, split by data source:
-- one Docs MCP agent per group (product docs)
-- one web agent per group
-- one source-code agent per group when the group needs implementation detail (see 1.4)
-- one lab agent for the whole question set, because lab repos rarely cover any single group in depth
+Spawn the research agents at once, split by data source. Size the fan-out to the question set, because every agent costs tokens:
 
-Give each agent the Research Rules below (including the instruction to load the MCP tool schemas first), the exact question texts, and any hints you already have. Ask each agent to **write its findings to a file** in a working folder that is excluded from version control (for example `_research/<group>-<source>.md`) and to return the same content. Findings on disk survive context compression, and later steps and the reviewer can re-read them.
+| Question set | Docs MCP agents | Web agents |
+|---|---|---|
+| Up to about 5 questions | one for the whole set | one for the whole set |
+| More than about 5 questions | one per group | one per group |
 
-Running many agents at once costs tokens, so size the fan-out to the question set. A handful of questions doesn't need per-group agents. Batch the Docs queries per topic, not per question, to keep the number of MCP calls down.
+In addition:
+- one source-code agent per group that needs implementation detail (see 1.4)
+- one lab agent for the whole question set, if labs are in use, because lab repos rarely cover any single group in depth
+
+Give each agent the path to the Research Rules (see below), the exact question texts, and any hints you already have. Ask each agent to **write its findings to a file** in a working folder that is excluded from version control (for example `_research/<group>-<source>.md`) and to return the same content. Findings on disk survive context compression, and later steps and the reviewer can re-read them. Batch the Docs queries per topic, not per question, to keep the number of MCP calls down.
 
 ### Step 2: Draft the first group (calibration)
-Synthesize the first group's findings into draft answers. When synthesizing, attribute capabilities to the right component and say which are GA and which are Technology Preview or Developer Preview.
+Start the internal file from the answer template in the Writing Rules. Synthesize the first group's findings into draft answers. When synthesizing, attribute capabilities to the right component and say which are GA and which are Technology Preview or Developer Preview.
 
 Present the draft to the user for review. The goal is to calibrate:
 - Answer length and depth
@@ -134,12 +137,17 @@ Present the draft to the user for review. The goal is to calibrate:
 Wait for explicit confirmation before drafting the remaining groups.
 
 ### Step 3: Draft the remaining groups
-After calibration, give each remaining group to a drafting agent, and run them in parallel. Each brief includes:
-- the calibrated file, as the style template to match
-- the Writing Rules and Research Rules
-- the decisions the user made during calibration
-- the paths to that group's research files
-- any judgements you already formed from reading the research summaries
+After calibration, draft the remaining groups:
+
+- **One or two groups left:** draft them yourself. A drafting brief costs about as much as the draft.
+- **More groups:** give each group to a drafting agent, and run them in parallel. Each brief includes:
+  - the calibrated file, as the style template to match
+  - the paths to the Writing Rules and the Research Rules
+  - the decisions the user made during calibration
+  - the paths to that group's research files
+  - any judgements you already formed from reading the research summaries
+
+  Each drafting agent writes its group's answers to its own file in the working folder (for example `_research/<group>-draft.md`) and returns it. It never writes to the internal file: you append each draft yourself after reviewing it, so parallel agents never write the same file.
 
 Review every draft yourself before moving on, and spot-check the claims that matter most to the customer.
 
@@ -147,50 +155,14 @@ Research and drafting agents should return focused, fact-based output without un
 
 **Incremental file saves**: After each group's answers are confirmed (or after batch completion), write them to the internal version file immediately. Do not accumulate all answers in conversation context. Long sessions risk context compression, and confirmed content should be persisted to disk.
 
-### Research Rules (include these in every research agent's prompt)
+### Research Rules and Writing Rules
 
-- **Load the MCP tools first.** They are deferred: use ToolSearch with `select:mcp__red-hat-documentation__redhat_docs_search,mcp__red-hat-documentation__redhat_docs_fetch`.
-- **Docs MCP use.**
-  - **Search.** `redhat_docs_search(query)`: English query, up to 5 results with title, abstract, URL and `lastModifiedDate`. **Put the product and version in every query** (for example `OpenShift AI 3.6 ...` or `Red Hat AI Inference 3.6 ...`). Without a version, results mix versions ranked by relevance, and older pages often rank first. Usually run 2 to 4 queries per topic: the feature name, the CRD or field names, the task wording. Run more if a needed fact is still missing. A search can return zero hits (error 1001): rephrase it rather than concluding the topic is not documented.
-  - **Version filter.** Keep only results whose URL contains the product and the requested version:
+The rules live in two files next to this SKILL.md, so that agent briefs can point to them instead of repeating them:
 
-    | Product | URL contains |
-    |---|---|
-    | RHOAI | `/red_hat_openshift_ai/<version>/` or `/red_hat_openshift_ai_self-managed/<version>/` |
-    | RHAII | `/red_hat_ai_inference/<version>/` or `/red_hat_ai_inference_server/<version>/` |
+- `<skill base directory>/references/research-rules.md`: how to search and filter the Docs MCP, what counts as evidence, conflicts, change notes, dates.
+- `<skill base directory>/references/writing-rules.md`: scope, attribution, customer-ready body, conflicting docs, Learn more, the Note, and the answer template.
 
-    Also drop pages of other products, and pages whose title names another version, such as "3.6 Early Access" release notes filed under a 3.5 path. Never cite another version's page as the answer for the requested version.
-    - The same page often appears under both URL forms of a product, with different dates. Cite one copy: the one with the newer `lastModifiedDate`.
-    - Portfolio pages such as the supported product and hardware configurations live under `/red_hat_ai/<major>/`. Keep one only if the page itself says it covers the requested version.
-  - **Other versions as change notes.** If a page from another version, earlier or later, changes the picture (for example an older page saying API keys "can be permanent", or a later release that made a feature GA), report it as a change note labelled with its version, for the answer's Note. It is never evidence for the requested version.
-  - **Read.** The abstract is often the whole page. Read it first. If it is cut off or the fact is in a procedure, call `redhat_docs_fetch(url)`.
-  - **Long pages.** Release notes and book chapters can be too long to read in one result. First try a narrower search that names the feature, because the abstracts often hold the key sentence. For release notes, a fetch with a `query` rarely returns the right section: if the narrower search does not surface the sentence, fetch the full page and search the saved output. When a result is saved to a file (one line of JSON), search it in place instead of reading it all: saved fetch `jq -r '.result.content' <file> | grep -n -i '<term>'`, saved search `jq -r '.result.results[] | .url, .abstract' <file> | grep -n -i '<term>'`. Do not write copies of it.
-  - **Fetch with `query`.** It can return a different section and miss the key sentence. Use it only to shorten output, and check that the fact you cite is in what came back.
-  - **Maturity.** Report it exactly as the page states it (GA, Technology Preview, Developer Preview).
-  - **Conflicts.** If two pages for the same version disagree on any fact (maturity, a field or resource name, where something is configured), report both with links. Do not pick one. The answer's Note must flag it.
-  - **Dates.** Take each page's `lastModifiedDate` from its search result: `redhat_docs_fetch` does not return it. For a page that never appeared in a search result, write "date not shown".
-- **Cite only published content.** A fact is product behaviour only if it is on a docs.redhat.com page for the requested product and version. Labs and source code can help you understand a feature, but label what comes only from them, don't state it as a product fact, and don't link to it. Record it in the answer's Note instead.
-- **Jira IDs**: cite a known issue's Jira ID only if it appears on the published release notes page, and link that page.
-- **On an MCP authentication error:** stop and report it; don't invent facts from memory.
-
-### Writing Rules (apply to all answers)
-
-These rules reflect lessons learned from real RFP and RFI feedback:
-
-- **Scope discipline**: Only include features within the confirmed technology scope. When in doubt, leave it out.
-- **Product attribution**: Be clear which product and component provides a capability. Use the full name on first mention (Red Hat OpenShift AI, Red Hat AI Inference) and RHOAI or RHAII afterwards; for RHAII 3.3 and earlier, use the name those docs use, Red Hat AI Inference Server. Do not blend capabilities from different components into a single vague statement.
-- **Confident but precise language**: Say "supports" when the documentation confirms it. Do not overstate ("natively integrates" when docs only "list as supported option") or understate ("lists" sounds uncertain).
-- **No internal resource mentions**: Information from internal labs, private repos, or non-public tutorials can inform your answers, but never mention them in the text. Phrase the information naturally as product capability.
-- **Customer-ready body**: Write the answer body as text the customer can read as is. Put provenance (which doc page or code path a fact comes from), version history (for example "GA since 3.4"), doc-versus-code discrepancies and reviewer guidance in the Note, not in the body. If an internal-only sentence has to stay inline, wrap it in `<!-- internal -->...<!-- /internal -->`. The Phase 7 script removes it from the customer version, and a markdown preview of the internal file still shows the text.
-- **Avoid em-dashes**: Use commas, colons, periods, or restructure sentences instead. Em-dashes are a distinctive pattern of AI-generated text.
-- **Use "Learn more:" not "References:"** for the link section heading. "References" sounds academic; "Learn more" is more natural in an RFP or RFI context.
-- **Learn more completeness**: Every answer must include a comprehensive "Learn more:" section with all relevant references found during research. Include:
-  - Official documentation links: the docs.redhat.com URLs returned by the Docs MCP (link to the specific page, not the top-level index). RHOAI 3.6 and later are topic pages with few section anchors: link the page. RHOAI 3.5 and earlier, and RHAII, are book chapters: link the chapter.
-  - Local lab file paths from lab repos (lab-instructions and workshop repos), prefixed with `Lab:`
-  - Red Hat blog posts (`redhat.com/en/blog/`), KB articles (`access.redhat.com/articles/`), developer articles (`developers.redhat.com/`), and tutorials when relevant
-  - Aim for at least 3 references per answer. Include all relevant sources found by the research agents during Phase 3; do not discard useful references during synthesis.
-- **Feature maturity**: When mentioning features, note maturity level (GA, Technology Preview, Developer Preview) where relevant. This sets honest expectations.
-- **Note on uncertain points**: End every answer in the internal version with a blockquote that starts with `> **Note (uncertain points, internal only):**`. List everything a reviewer should double-check: behaviour the published docs don't cover, contradictions between doc pages, inferences, workarounds nobody has tested, findings that come only from pre-release content, and version-specific details. Write "None." if there is nothing to flag. The Note is for the user, and it is removed from the customer-facing version.
+Read both before Phase 3 starts. Give every research agent the path to the Research Rules, and every drafting agent and the reviewer the paths to both.
 
 ## Phase 4: Review and Correction
 
@@ -206,7 +178,7 @@ Recommend a reviewer persona based on the confirmed scope and audience:
 Present the recommendation and let the user confirm or adjust.
 
 ### Reviewer Agent
-Spawn a reviewer agent with the confirmed persona. The reviewer reads the complete answers file and checks:
+Spawn a reviewer agent with the confirmed persona. Give it the internal file, the research files in the working folder, and the paths to the Research Rules and the Writing Rules. Let it re-check the claims that matter most against the Docs MCP, up to about 8 calls (it must load the MCP tools first, as the Research Rules say). The reviewer checks:
 - **Technical accuracy**: Do claims match what the product actually does?
 - **Logical consistency**: Do answers contradict each other? Are cross-references correct?
 - **Scope leakage**: Any features from the wrong technology domain?
@@ -224,8 +196,8 @@ The URLs come from the Docs MCP results (for example `https://docs.redhat.com/en
 
 Validate every public URL in the document:
 
-1. Extract all URLs from the answers file.
-2. Test each with `curl -Ls -o /dev/null -w "%{http_code}" --max-time 10 <url>`. Retry once any URL that times out (status 000) before treating it as broken.
+1. Extract all URLs from the answers file, for example `grep -oE 'https?://[^ )>"]+' <file> | sed 's/[.,;:]*$//' | sort -u`. The pattern stops at `)`, `>` and quotes, so markdown links and `<...>` autolinks come out clean, and the `sed` drops trailing punctuation.
+2. Test each with `curl -Ls -o /dev/null -w "%{http_code} %{num_redirects} %{url_effective}" --max-time 10 <url>`. It prints the final status, the number of redirects and where the URL ended up. Retry once any URL that times out (status 000) before treating it as broken.
 3. Report working, broken (with HTTP status) and redirected URLs.
 4. For a broken URL, search the Docs MCP for the page title to find the current URL. Remove URLs that cannot be fixed.
 5. Let the user decide how to handle any remaining issues.
