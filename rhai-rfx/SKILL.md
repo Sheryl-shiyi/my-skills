@@ -15,7 +15,7 @@ This workflow was refined through real RFP and RFI experience. Each phase exists
 
 Before any research or writing, confirm the parameters that shape every subsequent decision. Skipping this phase is the single biggest source of rework.
 
-Use `AskUserQuestion` to gather the items below. Two rules keep this phase short:
+Use `AskUserQuestion` to gather the items below; if it is not available, ask the same questions in plain text. Two rules keep this phase short:
 - **Don't re-ask what the user already told you.** If the request already names the questions file, the product, the technology scope, the language or the output location, take it as given and restate it in your summary instead of asking again.
 - **Batch the questions.** `AskUserQuestion` takes up to four questions per call, so ask the remaining items together (for example audience, language and output layout in one call) rather than one at a time.
 
@@ -117,6 +117,8 @@ Spawn the research agents at once, split by data source. Size the fan-out to the
 |---|---|---|
 | Up to about 5 questions | one for the whole set | one for the whole set |
 | More than about 5 questions | one per group | one per group |
+
+Web agents look for Red Hat blog posts, KB articles (access.redhat.com) and developers.redhat.com articles. Tell them to skip docs.redhat.com content: the Docs MCP agents already cover it, and repeating it costs tokens for nothing.
 
 In addition:
 - one source-code agent per group that needs implementation detail (see 1.4)

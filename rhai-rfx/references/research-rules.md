@@ -3,6 +3,7 @@
 Rules for every research agent in `rhai-rfx` (Docs MCP, web, source code, labs). The main agent follows them too.
 
 - **Load the MCP tools first.** They are deferred: use ToolSearch with `select:mcp__red-hat-documentation__redhat_docs_search,mcp__red-hat-documentation__redhat_docs_fetch`.
+- **What to record for every page you rely on:** its title (exactly as shown), URL, date (see *Dates*), the maturity it states, and the sentence you rely on, quoted. The answers link each page as `[<title>](<URL>)`, so a missing title means an extra lookup later.
 - **Docs MCP use.**
   - **Search.** `redhat_docs_search(query)`: English query, up to 5 results with title, abstract, URL and `lastModifiedDate`. **Put the product and version in every query** (for example `OpenShift AI 3.6 ...` or `Red Hat AI Inference 3.6 ...`). Without a version, results mix versions ranked by relevance, and older pages often rank first. Usually run 2 to 4 queries per topic: the feature name, the CRD or field names, the task wording. Run more if a needed fact is still missing. A search can return zero hits (error 1001): rephrase it rather than concluding the topic is not documented.
   - **Version filter.** Keep only results whose URL contains the product and the requested version:
